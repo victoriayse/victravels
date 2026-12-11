@@ -6072,12 +6072,13 @@ function renderExpenseRow(e, trip){
 // already used for deleting an activity, instead of deleting straight away.
 function showDeleteExpenseConfirm(e, tripId, expenseId){
   e.stopPropagation();
-  const row = document.getElementById('expense-row-'+expenseId);
-  if(!row) return;
-  const existing = row.querySelector('.confirm-box');
-  if(existing){ existing.remove(); return; }
+  const btn = e.currentTarget || e.target.closest('button');
+  const existing = document.querySelector('.confirm-box[data-for="'+expenseId+'"]');
+  closePopovers();
+  if(existing) return;
   const box = document.createElement('div');
   box.className = 'popover confirm-box';
+  box.dataset.for = expenseId;
   box.innerHTML = `
     <p>Delete this expense? This can't be undone.</p>
     <div class="confirm-actions">
@@ -6085,7 +6086,7 @@ function showDeleteExpenseConfirm(e, tripId, expenseId){
       <button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();deleteExpense('${tripId}','${expenseId}')">Delete</button>
     </div>`;
   box.addEventListener('click', e2=>e2.stopPropagation());
-  row.appendChild(box);
+  placeConfirmBox(btn, box);
 }
 function renderExpenseReceiptUploadHtml(){
   if(tempReceiptPath){
@@ -6615,14 +6616,28 @@ async function saveSettlement(tripId){
     endLoading();
   }
 }
+// Delete-confirmation boxes are placed relative to the screen (not inside their row) so the
+// next card, or a scrolling table, can never cover or clip them.
+function placeConfirmBox(btn, box){
+  document.body.appendChild(box);
+  box.style.position = 'fixed'; box.style.zIndex = '400';
+  box.style.right = 'auto'; box.style.bottom = 'auto'; box.style.margin = '0';
+  const r = btn.getBoundingClientRect();
+  const w = box.offsetWidth, hh = box.offsetHeight;
+  const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  let top = r.bottom + 6;
+  if(top + hh > window.innerHeight - 8) top = Math.max(8, r.top - hh - 6);
+  box.style.left = left+'px'; box.style.top = top+'px';
+}
 function showDeleteSettlementConfirm(e, tripId, settlementId){
   e.stopPropagation();
-  const row = document.getElementById('settlement-row-'+settlementId);
-  if(!row) return;
-  const existing = row.querySelector('.confirm-box');
-  if(existing){ existing.remove(); return; }
+  const btn = e.currentTarget || e.target.closest('button');
+  const existing = document.querySelector('.confirm-box[data-for="'+settlementId+'"]');
+  closePopovers();
+  if(existing) return;
   const box = document.createElement('div');
   box.className = 'popover confirm-box';
+  box.dataset.for = settlementId;
   box.innerHTML = `
     <p>Delete this payment record? This can't be undone.</p>
     <div class="confirm-actions">
@@ -6630,7 +6645,7 @@ function showDeleteSettlementConfirm(e, tripId, settlementId){
       <button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();deleteSettlement('${tripId}','${settlementId}')">Delete</button>
     </div>`;
   box.addEventListener('click', e2=>e2.stopPropagation());
-  row.appendChild(box);
+  placeConfirmBox(btn, box);
 }
 async function deleteSettlement(tripId, settlementId){
   beginLoading();
@@ -6668,12 +6683,13 @@ async function saveAdjustment(tripId){
 }
 function showDeleteAdjustmentConfirm(e, tripId, adjustmentId){
   e.stopPropagation();
-  const row = document.getElementById('adjustment-row-'+adjustmentId);
-  if(!row) return;
-  const existing = row.querySelector('.confirm-box');
-  if(existing){ existing.remove(); return; }
+  const btn = e.currentTarget || e.target.closest('button');
+  const existing = document.querySelector('.confirm-box[data-for="'+adjustmentId+'"]');
+  closePopovers();
+  if(existing) return;
   const box = document.createElement('div');
   box.className = 'popover confirm-box';
+  box.dataset.for = adjustmentId;
   box.innerHTML = `
     <p>Delete this adjustment? This can't be undone.</p>
     <div class="confirm-actions">
@@ -6681,7 +6697,7 @@ function showDeleteAdjustmentConfirm(e, tripId, adjustmentId){
       <button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();deleteAdjustment('${tripId}','${adjustmentId}')">Delete</button>
     </div>`;
   box.addEventListener('click', e2=>e2.stopPropagation());
-  row.appendChild(box);
+  placeConfirmBox(btn, box);
 }
 async function deleteAdjustment(tripId, adjustmentId){
   beginLoading();
