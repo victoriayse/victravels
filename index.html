@@ -776,6 +776,11 @@
   .card-distance-badge.ready:hover{color:var(--primary-dark);border-color:var(--primary);}
   .card-distance-badge .popover{top:28px;left:0;right:auto;min-width:180px;}
   .card-openbadge:empty{display:none;}
+  .trip-card{position:relative;}
+  .trip-lock-badge{position:absolute;top:12px;right:14px;z-index:2;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.22);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+  .trip-lock-badge.faint{opacity:.45;}
+  .trip-lock-badge:hover{background:rgba(255,255,255,.38);opacity:1;}
+  .home-trip-label{font-weight:700;font-size:15px;padding:2px 2px;}
   #offline-banner{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9998;background:#374151;color:#fff;font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;}
   #test-banner{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1f2937;color:#fff;font-size:12.5px;font-weight:600;padding:8px 8px 8px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:92vw;}
   #test-banner{white-space:nowrap;font-size:12px;padding:6px 6px 6px 14px;gap:8px;max-width:calc(100vw - 24px);}
@@ -2151,6 +2156,10 @@ function setView(view){
 
 /* ============ RENDER DISPATCH ============ */
 function render(){
+  if(['tripDetail','poi','finance'].includes(ui.view)){
+    const _t = getTrip(ui.detailTripId);
+    if(_t && !canView(_t)) ui.view = 'trips';
+  }
   saveUiState();
   document.querySelectorAll('#main-nav button').forEach(b=>{
     b.classList.toggle('active', b.dataset.view===ui.view || ((ui.view==='tripDetail'||ui.view==='poi'||ui.view==='finance') && b.dataset.view==='trips'));
@@ -2200,12 +2209,12 @@ function afterRender(){
     // Fill in "open now" badges and the Google Maps photo for cards that have no uploaded image.
     const t = todayStr();
     const todays = [];
-    data.trips.forEach(tr=>(tr.items||[]).forEach(i=>{ if(!i.isPoi && i.dateStart===t) todays.push(i); }));
+    visibleTrips().forEach(tr=>(tr.items||[]).forEach(i=>{ if(!i.isPoi && i.dateStart===t) todays.push(i); }));
     if(todays.length) loadCardOpenBadges(data.trips[0], todays);
     markTodayCurrent();
     (async ()=>{ for(const g of todayLists){ await loadDistanceBadges(g.trip, g.items); } })();
   }
-  if(ui.view==='home'){ renderExpensesChart(); }
+  if(ui.view==='home'){ renderExpensesChart(); ccEnsure(); }
   if(ui.view==='finance'){ renderFinanceChart(); }
   if(ui.view==='tripDetail' && lastTripDetailTrip && document.getElementById('trip-map')){
     initTripMap(lastTripDetailTrip, lastTripDetailItems, (lastTripDetailTrip.items||[]).filter(i=>i.isPoi));
@@ -2262,7 +2271,7 @@ function computeCountdownInfo(){
   // On a train/flight right now? Then show "Arriving <destination> in Xm" until it ends.
   let arriving = null;
   const yday = addDays(t, -1);
-  data.trips.forEach(trip=>{
+  visibleTrips().forEach(trip=>{
     (trip.items||[]).forEach(item=>{
       if(item.isPoi || item.status!=='Booked' || !item.timeStart || !item.timeEnd) return;
       if(item.type!=='Transport' && item.type!=='Flight') return;
@@ -2279,7 +2288,7 @@ function computeCountdownInfo(){
   });
   if(arriving) return arriving;
   let candidates = [];
-  data.trips.forEach(trip=>{
+  visibleTrips().forEach(trip=>{
     (trip.items||[]).forEach(item=>{
       // Only confirmed plans are worth an "at a glance" countdown — a "To Book" or "Nil"
       // item isn't a real commitment yet, so surfacing it here would be misleading.
@@ -2887,45 +2896,279 @@ function retryCurrencyRate(){
   if(card) card.outerHTML = renderCurrencyConverterCard();
   ensureCurrencyRate();
 }
-function renderCurrencyConverterCard(){
-  let rateLabel;
-  if(currencyRate!=null){
-    rateLabel = `Live rate: 1 EUR = ${currencyRate.toFixed(4)} SGD${currencyRateDate? ' (as of '+currencyRateDate+')' : ''}`;
-  } else if(currencyRateFailed){
-    rateLabel = `Couldn't reach the live rate service. <button type="button" class="link-btn" onclick="retryCurrencyRate()">Try again</button>`;
+/* ============ ADMIN + TRIP LOCKS ============
+   There are no user accounts, so "admin" is a separate admin passcode that you enter once per
+   device. Shared settings (admin passcode hash, which trip Home shows) live in one trip's
+   day_titles JSON under "app_settings"; each trip's lock lives under "lock" = {pw:<hash>, on:bool}.
+   Only salted SHA-256 hashes are stored, never the passwords. This is a convenience lock in the
+   app — it keeps people out of the screens, but it isn't server-side security. */
+const ADMIN_KEY = 'victravels_admin';
+const TRIP_UNLOCK_KEY = 'victravels_trip_unlocked';
+async function sha256Hex(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function settingsHolder(){
+  return data.trips.find(t=>t.dayTitles && t.dayTitles.app_settings) || sortedTrips()[0] || null;
+}
+function appSettings(){
+  const h = settingsHolder();
+  try{ return h && h.dayTitles && h.dayTitles.app_settings ? (JSON.parse(h.dayTitles.app_settings)||{}) : {}; }catch(e){ return {}; }
+}
+async function saveAppSettings(patch){
+  const h = settingsHolder();
+  if(!h) return false;
+  const next = { ...appSettings(), ...patch };
+  const titles = { ...(h.dayTitles||{}), app_settings: JSON.stringify(next) };
+  const { error } = await sb.from('trips').update({ day_titles: titles }).eq('id', h.id);
+  if(error){ alert('Could not save: '+error.message); return false; }
+  h.dayTitles = titles;
+  return true;
+}
+function isAdmin(){
+  const s = appSettings();
+  try{ return !!s.adminHash && localStorage.getItem(ADMIN_KEY) === s.adminHash; }catch(e){ return false; }
+}
+function tripLock(trip){
+  try{ const r = trip && trip.dayTitles && trip.dayTitles.lock; return r ? (JSON.parse(r)||{}) : {}; }catch(e){ return {}; }
+}
+function isLocked(trip){ return !!tripLock(trip).on; }
+function tripUnlockedHere(trip){
+  try{ const m = JSON.parse(localStorage.getItem(TRIP_UNLOCK_KEY)||'{}'); const l = tripLock(trip); return !!l.pw && m[trip.id] === l.pw; }catch(e){ return false; }
+}
+function canView(trip){ return !trip || !isLocked(trip) || isAdmin() || tripUnlockedHere(trip); }
+function visibleTrips(){ return data.trips.filter(canView); }
+async function saveTripLock(tripId, lock){
+  const trip = getTrip(tripId);
+  if(!trip) return false;
+  const titles = { ...(trip.dayTitles||{}), lock: JSON.stringify(lock) };
+  const { error } = await sb.from('trips').update({ day_titles: titles }).eq('id', tripId);
+  if(error){ alert('Could not save: '+error.message); return false; }
+  trip.dayTitles = titles;
+  return true;
+}
+function pwFormHtml(idPrefix, withConfirm){
+  return `
+    <div class="field"><label class="field-label">${withConfirm?'Password':'Password'}</label>
+      <input type="password" id="${idPrefix}-1" autocomplete="new-password" placeholder="At least 4 characters"></div>
+    ${withConfirm? `<div class="field"><label class="field-label">Confirm password</label>
+      <input type="password" id="${idPrefix}-2" autocomplete="new-password" placeholder="Type it again"></div>` : ''}
+    <div class="muted-note" id="${idPrefix}-err" style="color:#c0392b;min-height:16px;margin:0 0 4px;"></div>`;
+}
+function readNewPw(idPrefix){
+  const a = document.getElementById(idPrefix+'-1').value;
+  const b = document.getElementById(idPrefix+'-2').value;
+  const err = document.getElementById(idPrefix+'-err');
+  if(a.length < 4){ err.textContent = 'Use at least 4 characters.'; return null; }
+  if(a !== b){ err.textContent = "The two passwords don't match."; return null; }
+  return a;
+}
+
+/* ---- Admin ---- */
+function openAdminModal(){
+  if(!settingsHolder()){ alert('Add a trip first.'); return; }
+  const s = appSettings();
+  let html;
+  if(!s.adminHash){
+    html = `<div class="modal-header"><h3>🔑 Set admin passcode</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <p class="muted-note" style="margin-top:0;">You'll be the only one who can lock trips and choose which trip Home shows. Enter the passcode twice. Keep it safe — it can't be recovered.</p>
+      ${pwFormHtml('adm', true)}
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="adminSetup()">Set passcode</button></div>`;
+  } else if(!isAdmin()){
+    html = `<div class="modal-header"><h3>🔑 Admin</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      ${pwFormHtml('adm', false)}
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="adminLogin()">Unlock admin</button></div>`;
   } else {
-    rateLabel = 'Fetching live rate…';
+    html = `<div class="modal-header"><h3>🔑 Admin mode is on</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <p class="muted-note" style="margin-top:0;">On this device you can lock/unlock trips (🔒 on each trip card) and choose which trip Home shows.</p>
+      <details style="margin:10px 0;"><summary style="cursor:pointer;font-weight:600;">Change admin passcode</summary>
+        <div style="margin-top:8px;">${pwFormHtml('adm', true)}<button class="btn btn-primary btn-sm" onclick="adminChange()">Save new passcode</button></div></details>
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Close</button><button class="btn" onclick="adminLogout()">Turn off admin on this device</button></div>`;
   }
+  openModal(html);
+  modalPreventOutsideClose = true;
+}
+async function adminSetup(){
+  const pw = readNewPw('adm'); if(!pw) return;
+  const hash = await sha256Hex('victravels-admin:'+pw);
+  if(!(await saveAppSettings({ adminHash: hash }))) return;
+  try{ localStorage.setItem(ADMIN_KEY, hash); }catch(e){}
+  closeModal(); render(); showToast('Admin passcode set — admin mode is on');
+}
+async function adminLogin(){
+  const pw = document.getElementById('adm-1').value;
+  const hash = await sha256Hex('victravels-admin:'+pw);
+  if(hash !== appSettings().adminHash){ document.getElementById('adm-err').textContent = 'Incorrect passcode.'; return; }
+  try{ localStorage.setItem(ADMIN_KEY, hash); }catch(e){}
+  closeModal(); render(); showToast('Admin mode on');
+}
+async function adminChange(){
+  const pw = readNewPw('adm'); if(!pw) return;
+  const hash = await sha256Hex('victravels-admin:'+pw);
+  if(!(await saveAppSettings({ adminHash: hash }))) return;
+  try{ localStorage.setItem(ADMIN_KEY, hash); }catch(e){}
+  closeModal(); showToast('Admin passcode changed (other devices will need the new one)');
+}
+function adminLogout(){
+  try{ localStorage.removeItem(ADMIN_KEY); }catch(e){}
+  closeModal(); render(); showToast('Admin mode off on this device');
+}
+
+/* ---- Trip lock ---- */
+function clickTripCard(tripId){
+  const t = getTrip(tripId);
+  if(t && !canView(t)){ openTripUnlockPrompt(tripId); return; }
+  openTripDetail(tripId);
+}
+function openTripUnlockPrompt(tripId){
+  const t = getTrip(tripId); if(!t) return;
+  openModal(`<div class="modal-header"><h3>🔒 ${escapeHtml(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <p class="muted-note" style="margin-top:0;">This trip is locked. Enter its password to open it.</p>
+    ${pwFormHtml('tpw', false)}
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="tripUnlockSubmit('${tripId}')">Open trip</button></div>`);
+  modalPreventOutsideClose = true;
+  const i = document.getElementById('tpw-1'); if(i){ i.focus(); i.addEventListener('keydown', e=>{ if(e.key==='Enter') tripUnlockSubmit(tripId); }); }
+}
+async function tripUnlockSubmit(tripId){
+  const t = getTrip(tripId); if(!t) return;
+  const pw = document.getElementById('tpw-1').value;
+  const hash = await sha256Hex('victravels-trip:'+tripId+':'+pw);
+  if(hash !== tripLock(t).pw){ document.getElementById('tpw-err').textContent = 'Incorrect password.'; return; }
+  try{ const m = JSON.parse(localStorage.getItem(TRIP_UNLOCK_KEY)||'{}'); m[tripId] = hash; localStorage.setItem(TRIP_UNLOCK_KEY, JSON.stringify(m)); }catch(e){}
+  closeModal(); openTripDetail(tripId);
+}
+function openTripLockModal(tripId){
+  const t = getTrip(tripId); if(!t) return;
+  const lock = tripLock(t);
+  let html;
+  if(!isAdmin()){
+    if(isLocked(t)) return openTripUnlockPrompt(tripId);
+    return;
+  }
+  if(!lock.pw){
+    html = `<div class="modal-header"><h3>🔒 Lock “${escapeHtml(t.name)}”</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <p class="muted-note" style="margin-top:0;">Set a password for this trip (twice, to confirm). Anyone without it won't be able to open the trip. You can always open it as admin.</p>
+      ${pwFormHtml('tl', true)}
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="tripLockFirst('${tripId}')">Lock trip</button></div>`;
+  } else {
+    html = `<div class="modal-header"><h3>${lock.on?'🔒':'🔓'} ${escapeHtml(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <p class="muted-note" style="margin-top:0;">This trip is currently <strong>${lock.on?'locked':'unlocked'}</strong>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        ${lock.on? `<button class="btn btn-primary" onclick="tripSetLockOn('${tripId}',false)">🔓 Unlock trip</button>`
+                 : `<button class="btn btn-primary" onclick="tripSetLockOn('${tripId}',true)">🔒 Lock trip</button>`}
+        ${lock.on? `<button class="btn" onclick="closeModal();openTripDetail('${tripId}')">Open trip</button>` : ''}
+      </div>
+      <details><summary style="cursor:pointer;font-weight:600;">Change this trip's password</summary>
+        <div style="margin-top:8px;">${pwFormHtml('tl', true)}<button class="btn btn-sm btn-primary" onclick="tripChangePw('${tripId}')">Save new password</button></div></details>
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Close</button></div>`;
+  }
+  openModal(html);
+  modalPreventOutsideClose = true;
+}
+async function tripLockFirst(tripId){
+  const pw = readNewPw('tl'); if(!pw) return;
+  const hash = await sha256Hex('victravels-trip:'+tripId+':'+pw);
+  if(!(await saveTripLock(tripId, { pw: hash, on: true }))) return;
+  closeModal(); render(); showToast('Trip locked');
+}
+async function tripSetLockOn(tripId, on){
+  const t = getTrip(tripId);
+  if(!(await saveTripLock(tripId, { ...tripLock(t), on }))) return;
+  closeModal(); render(); showToast(on ? 'Trip locked' : 'Trip unlocked');
+}
+async function tripChangePw(tripId){
+  const pw = readNewPw('tl'); if(!pw) return;
+  const t = getTrip(tripId);
+  const hash = await sha256Hex('victravels-trip:'+tripId+':'+pw);
+  if(!(await saveTripLock(tripId, { ...tripLock(t), pw: hash }))) return;
+  closeModal(); render(); showToast('Trip password changed');
+}
+
+/* ---- Home: which trip it shows (admin picks, everyone sees it) ---- */
+async function homeSetTrip(id){
+  beginLoading();
+  try{
+    if(!(await saveAppSettings({ homeTripId: id }))){ render(); return; }
+    ui.homeTripId = id;
+    render();
+  } finally { endLoading(); }
+}
+
+/* ---- Currency converter (any currency pair, live rates from open.er-api.com) ---- */
+const CC_CURRENCIES = ['SGD','EUR','USD','GBP','CHF','CZK','HUF','PLN','DKK','SEK','NOK','JPY','KRW','CNY','HKD','TWD','MYR','THB','IDR','VND','PHP','INR','AUD','NZD','CAD','AED','TRY'];
+let ccState = { amount:'', from:'EUR', to:'SGD' };
+const ccRates = {}; // base -> { rates, date }
+let ccLoading = false, ccFailed = false, ccStale = false;
+async function ccLoad(base){
+  const cached = ccRates[base];
+  if(cached && Date.now() - (cached.ts||0) < 6*3600*1000) return true;
+  ccLoading = true; ccFailed = false; ccStale = false;
+  try{
+    const res = await fetch('https://open.er-api.com/v6/latest/'+base);
+    const j = await res.json();
+    if(j && j.result==='success' && j.rates){
+      ccRates[base] = { rates:j.rates, date:j.time_last_update_utc||'', ts:Date.now() };
+      try{ localStorage.setItem('victravels_cc_'+base, JSON.stringify(ccRates[base])); }catch(e){}
+      ccLoading = false; return true;
+    }
+  }catch(e){}
+  try{
+    const c = JSON.parse(localStorage.getItem('victravels_cc_'+base)||'null');
+    if(c && c.rates){ ccRates[base] = c; ccStale = true; ccLoading = false; return true; }
+  }catch(e){}
+  ccLoading = false; ccFailed = true; return false;
+}
+function ccResultInfo(){
+  const amt = parseFloat(ccState.amount);
+  const r = ccRates[ccState.from];
+  const rate = r && r.rates ? r.rates[ccState.to] : null;
+  let note;
+  if(rate!=null){
+    note = `1 ${ccState.from} = ${rate < 10 ? rate.toFixed(4) : rate.toFixed(2)} ${ccState.to}${r.date? ' · '+r.date.replace(/ \+0000$/,'') : ''}${ccStale? ' · saved rate (offline)' : ''}`;
+  } else if(ccFailed) note = "Couldn't get rates right now.";
+  else note = 'Fetching live rate…';
+  const result = (rate!=null && !isNaN(amt)) ? (amt*rate).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) : '';
+  return { result, note };
+}
+function renderCurrencyConverterCard(){
+  const info = ccResultInfo();
+  const opts = sel => CC_CURRENCIES.map(c=>`<option value="${c}" ${c===sel?'selected':''}>${c}</option>`).join('');
   return `
     <div class="card" id="currency-converter-card" style="margin-bottom:16px;">
-      <div class="section-title">EUR ⇄ SGD Converter</div>
-      <div class="currency-row">
-        <div class="currency-field">
-          <label class="field-label">EUR</label>
-          <input type="number" step="0.01" inputmode="decimal" id="currency-eur-input" placeholder="0.00" oninput="convertCurrency('eur')" ${currencyRate==null?'disabled':''}>
-        </div>
-        <span class="currency-swap">⇄</span>
-        <div class="currency-field">
-          <label class="field-label">SGD</label>
-          <input type="number" step="0.01" inputmode="decimal" id="currency-sgd-input" placeholder="0.00" oninput="convertCurrency('sgd')" ${currencyRate==null?'disabled':''}>
-        </div>
+      <div class="section-title">Currency Converter</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <input type="number" step="0.01" inputmode="decimal" id="cc-amount" placeholder="Amount" value="${escapeHtml(String(ccState.amount))}" oninput="ccInput()" style="flex:1;min-width:0;">
+        <select id="cc-from" onchange="ccChanged()" style="width:96px;">${opts(ccState.from)}</select>
       </div>
-      <p class="muted-note" style="margin-top:8px;margin-bottom:0;">${rateLabel}</p>
+      <div style="text-align:center;margin:2px 0 6px;"><button type="button" class="btn btn-sm" onclick="ccSwap()">⇅ Swap</button></div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="cc-result" readonly placeholder="Result" value="${escapeHtml(info.result)}" style="flex:1;min-width:0;font-weight:700;">
+        <select id="cc-to" onchange="ccChanged()" style="width:96px;">${opts(ccState.to)}</select>
+      </div>
+      <p class="muted-note" id="cc-note" style="margin:8px 0 0;">${escapeHtml(info.note)}</p>
     </div>`;
 }
-function convertCurrency(from){
-  if(currencyRate==null) return;
-  const eurInput = document.getElementById('currency-eur-input');
-  const sgdInput = document.getElementById('currency-sgd-input');
-  if(!eurInput || !sgdInput) return;
-  if(from==='eur'){
-    const v = parseFloat(eurInput.value);
-    sgdInput.value = isNaN(v) ? '' : (v*currencyRate).toFixed(2);
-  } else {
-    const v = parseFloat(sgdInput.value);
-    eurInput.value = isNaN(v) ? '' : (v/currencyRate).toFixed(2);
-  }
+function ccRefreshView(){
+  const info = ccResultInfo();
+  const r = document.getElementById('cc-result'), n = document.getElementById('cc-note');
+  if(r) r.value = info.result;
+  if(n) n.textContent = info.note;
 }
+function ccInput(){ const a = document.getElementById('cc-amount'); if(a) ccState.amount = a.value; ccRefreshView(); }
+async function ccChanged(){
+  const f = document.getElementById('cc-from'), t = document.getElementById('cc-to');
+  if(f) ccState.from = f.value; if(t) ccState.to = t.value;
+  ccRefreshView();
+  await ccLoad(ccState.from);
+  ccRefreshView();
+}
+function ccSwap(){
+  const x = ccState.from; ccState.from = ccState.to; ccState.to = x;
+  const f = document.getElementById('cc-from'), t = document.getElementById('cc-to');
+  if(f) f.value = ccState.from; if(t) t.value = ccState.to;
+  ccChanged();
+}
+async function ccEnsure(){ await ccLoad(ccState.from); ccRefreshView(); }
 
 /* ============ HOME ============ */
 function renderHome(){
@@ -2938,22 +3181,41 @@ function renderHome(){
       </div>
       ${renderToolsSection()}`;
   }
-  if(!ui.homeTripId || !getTrip(ui.homeTripId)) ui.homeTripId = defaultHomeTrip();
+  // Home follows the trip the admin picked (shared); falls back to the next upcoming trip.
+  const picked = appSettings().homeTripId;
+  if(picked && getTrip(picked)) ui.homeTripId = picked;
+  else if(!ui.homeTripId || !getTrip(ui.homeTripId)) ui.homeTripId = defaultHomeTrip();
   const trip = getTrip(ui.homeTripId);
   const trips = sortedTrips();
+  const admin = isAdmin();
+  const viewable = canView(trip);
 
   return `
     <div class="home-header">
       <h1 class="page-title" style="margin:0;">Welcome back</h1>
-      <select class="trip-select" onchange="ui.homeTripId=this.value; render();">
-        ${trips.map(t=>`<option value="${t.id}" ${t.id===trip.id?'selected':''}>${escapeHtml(t.name)}</option>`).join('')}
-      </select>
+      <button type="button" class="btn btn-sm" onclick="openAdminModal()" title="Admin">🔑 Admin${admin?' ✓':''}</button>
     </div>
+    <div style="margin:0 0 14px;">
+      ${admin
+        ? `<select class="trip-select" style="width:100%;" onchange="homeSetTrip(this.value)">
+            ${trips.map(t=>`<option value="${t.id}" ${t.id===trip.id?'selected':''}>${isLocked(t)?'🔒 ':''}${escapeHtml(t.name)}</option>`).join('')}
+          </select>`
+        : `<div class="home-trip-label">✈️ ${escapeHtml(trip.name)}${isLocked(trip)?' 🔒':''}</div>`}
+    </div>
+    ${renderCurrencyConverterCard()}
+    ${!viewable ? `
+      <div class="card" style="text-align:center;padding:24px;">
+        <div style="font-size:28px;">🔒</div>
+        <div class="flight-name" style="margin:6px 0;">${escapeHtml(trip.name)} is locked</div>
+        <button class="btn btn-primary" onclick="openTripUnlockPrompt('${trip.id}')">Enter password</button>
+      </div>
+      <div class="home-grid" style="grid-template-columns:minmax(0,1fr);">
+        ${offlineToolCardHtml()}
+      </div>` : `
     ${renderBookingWindowsCard()}
     <div class="home-grid" style="grid-template-columns:minmax(0,1fr);">
       ${renderFlightCard(trip)}
     </div>
-    ${renderCurrencyConverterCard()}
     <div class="home-grid">
       ${renderCountdownCard(trip)}
       ${renderOverviewCard(trip)}
@@ -2965,14 +3227,13 @@ function renderHome(){
       ${renderAccommodationsCard(trip)}
       ${renderExpensesCard(trip)}
     </div>
-    <div class="home-grid">
+    <div class="home-grid" style="grid-template-columns:minmax(0,1fr);">
       ${renderTasksCard(trip)}
-      ${jetLagToolCardHtml()}
     </div>
     <div class="home-grid" style="grid-template-columns:minmax(0,1fr);">
       ${offlineToolCardHtml()}
       ${testModeToolCardHtml()}
-    </div>
+    </div>`}
   `;
 }
 
@@ -2983,7 +3244,7 @@ function renderHome(){
 function renderBookingWindowsCard(){
   const t = todayStr();
   const rows = [];
-  data.trips.forEach(trip=>{
+  visibleTrips().forEach(trip=>{
     (trip.items||[]).forEach(item=>{
       if(item.isDuplicate || item.isPoi) return;
       if(item.status !== 'To Book') return;
@@ -3272,7 +3533,9 @@ function renderTrips(){
 function renderTripCard(trip){
   const total = costItems(trip).reduce((s,i)=>s+toSgd(i.costTotal,i.currency),0);
   return `
-    <div class="card trip-card" onclick="openTripDetail('${trip.id}')">
+    <div class="card trip-card" onclick="clickTripCard('${trip.id}')">
+      ${isLocked(trip) ? `<button type="button" class="trip-lock-badge" title="Locked" onclick="event.stopPropagation();openTripLockModal('${trip.id}')">🔒</button>`
+        : (isAdmin() ? `<button type="button" class="trip-lock-badge faint" title="Lock this trip" onclick="event.stopPropagation();openTripLockModal('${trip.id}')">🔓</button>` : '')}
       <h3>${escapeHtml(trip.name)}</h3>
       <div class="trip-dates">${trip.startDate? fmtDateShort(trip.startDate)+' – '+fmtDateShort(trip.endDate) : 'No dates set'} · ${trip.pax||1} pax</div>
       <div>${(trip.countries||[]).slice(0,4).map(c=>`<span class="overview-chip">${escapeHtml(c)}</span>`).join('')}</div>
@@ -3284,6 +3547,8 @@ function renderTripCard(trip){
 }
 
 function openTripDetail(tripId){
+  const _t = getTrip(tripId);
+  if(_t && !canView(_t)){ openTripUnlockPrompt(tripId); return; }
   ui.detailTripId = tripId;
   ui.dayFilter='all'; ui.typeFilter='all'; ui.statusFilter='all'; ui.bookedByFilter='all';
   ui.view='tripDetail';
@@ -7008,7 +7273,7 @@ function renderToday(){
   const t = todayStr();
   const n = nowTime();
   let allToday = [];
-  data.trips.forEach(trip=>{
+  visibleTrips().forEach(trip=>{
     (trip.items||[]).forEach(item=>{
       // Exactly what the trip's day view shows for today: items dated today (a multi-night stay
       // has its own "Continued" row per day), no Places of Interest.
@@ -7566,7 +7831,6 @@ function renderToolsSection(){
     <div class="tools-heading">🧰 Tools</div>
     <div class="home-grid">
       ${taxToolCardHtml()}
-      ${jetLagToolCardHtml()}
       ${offlineToolCardHtml()}
       ${testModeToolCardHtml()}
     </div>`;
