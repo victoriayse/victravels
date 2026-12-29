@@ -998,7 +998,9 @@
   .hidden{display:none !important;}
   .loading-note{text-align:center;padding:80px 20px;color:var(--text-muted);font-size:14px;}
 /* ---- Polls ---- */
-.polls-card{padding-bottom:10px;}
+.polls-card{margin-bottom:16px;background:#f1eafe;border-color:#e2d6fb;}
+.polls-card .poll-row{background:rgba(255,255,255,.75);}
+.polls-card .poll-row:last-child{margin-bottom:0;}
 .poll-row{display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:1px solid var(--border,#e5e0f0);border-radius:14px;background:linear-gradient(135deg,#faf7ff,#fff);cursor:pointer;transition:transform .15s,box-shadow .15s;}
 .poll-row:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(120,80,200,.12);}
 .poll-row-icon{font-size:26px;width:44px;height:44px;border-radius:12px;background:#f0e9ff;display:flex;align-items:center;justify-content:center;flex:none;}
@@ -4384,7 +4386,7 @@ function renderTripDetail(){
       </div>
     </div>
 
-    ${pollsCardHtml(trip) ? `<div style="margin-bottom:22px;">${pollsCardHtml(trip)}</div>` : ''}
+    ${pollsCardHtml(trip) ? `<div style="margin-bottom:6px;">${pollsCardHtml(trip)}</div>` : ''}
 
     ${(trip.items||[]).length? `
     <div class="card map-card" id="map-card" style="margin-bottom:22px;padding:18px;">
