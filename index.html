@@ -997,6 +997,66 @@
 
   .hidden{display:none !important;}
   .loading-note{text-align:center;padding:80px 20px;color:var(--text-muted);font-size:14px;}
+/* ---- Polls ---- */
+.polls-card{padding-bottom:10px;}
+.poll-row{display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:1px solid var(--border,#e5e0f0);border-radius:14px;background:linear-gradient(135deg,#faf7ff,#fff);cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.poll-row:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(120,80,200,.12);}
+.poll-row-icon{font-size:26px;width:44px;height:44px;border-radius:12px;background:#f0e9ff;display:flex;align-items:center;justify-content:center;flex:none;}
+.poll-row-title{font-weight:700;overflow-wrap:anywhere;}
+.poll-row-meta{font-size:12px;opacity:.7;margin:1px 0 5px;}
+.poll-bar{height:6px;border-radius:99px;background:#ece6f7;overflow:hidden;}
+.poll-bar.big{height:8px;}
+.poll-bar span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:99px;transition:width .5s;}
+.poll-chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap;}
+.poll-chip.vote{background:#ec4899;color:#fff;}
+.poll-chip.voted{background:#e6f7ee;color:#1a7f4b;}
+.poll-chip.done{background:#fff3d6;color:#9a6700;}
+.poll-deck{position:relative;height:430px;max-width:360px;margin:0 auto;touch-action:pan-y;user-select:none;}
+.poll-opt-card{position:absolute;inset:0;background:#fff;border-radius:20px;box-shadow:0 8px 28px rgba(60,30,120,.18);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,opacity .3s;cursor:grab;touch-action:pan-y;}
+.poll-opt-card.depth-1{transform:scale(.95) translateY(12px);opacity:.9;pointer-events:none;}
+.poll-opt-card.depth-2{transform:scale(.9) translateY(24px);opacity:.75;pointer-events:none;}
+.pc-img{height:190px;background-size:cover;background-position:center;flex:none;}
+.pc-noimg{background:linear-gradient(135deg,#ede4ff,#ffe4f1);display:flex;align-items:center;justify-content:center;font-size:56px;}
+.pc-body{padding:14px 16px;overflow:auto;flex:1;}
+.pc-provider{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;font-weight:700;}
+.pc-title{font-size:18px;font-weight:800;margin:2px 0 8px;overflow-wrap:anywhere;}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.pc-chips span{background:#f4efff;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;}
+.pc-notes{font-size:13.5px;line-height:1.45;opacity:.85;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.pc-stamp{position:absolute;top:18px;padding:4px 12px;border:3px solid;border-radius:10px;font-weight:900;font-size:18px;opacity:0;transform:rotate(-12deg);background:rgba(255,255,255,.85);z-index:2;}
+.pc-like{left:16px;color:#ec4899;border-color:#ec4899;}
+.pc-nope{right:16px;color:#6b7280;border-color:#6b7280;transform:rotate(12deg);}
+.poll-counter{text-align:center;font-size:12px;opacity:.6;margin-top:8px;}
+.poll-actions{display:flex;justify-content:center;gap:28px;margin:10px 0 4px;}
+.poll-btn{width:62px;height:62px;border-radius:50%;border:0;font-size:26px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;transition:transform .12s;}
+.poll-btn:active{transform:scale(.9);}
+.poll-btn:disabled{opacity:.4;cursor:default;}
+.poll-btn-next{color:#6b7280;font-weight:800;}
+.poll-btn-like{background:linear-gradient(135deg,#f472b6,#ec4899);}
+.poll-burst{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;}
+.poll-burst span{position:absolute;font-size:28px;animation:pollHeart var(--d) ease-out forwards;}
+.poll-burst-text{font-weight:900;font-size:26px;color:#ec4899;text-shadow:0 2px 10px #fff;animation:pollPop .7s ease-out forwards;}
+@keyframes pollHeart{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1;}100%{transform:rotate(var(--a)) translateY(-150px) scale(1.3);opacity:0;}}
+@keyframes pollPop{0%{transform:scale(.3);opacity:0;}40%{transform:scale(1.25);opacity:1;}100%{transform:scale(1);opacity:0;}}
+.poll-thanks{text-align:center;padding:6px 0 10px;}
+.poll-check{width:54px;height:54px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg,#34d399,#10b981);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;animation:pollPop2 .5s ease-out;}
+@keyframes pollPop2{0%{transform:scale(.3);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+.poll-picked{display:flex;align-items:center;gap:10px;text-align:left;background:#faf7ff;border:1px solid #ece6f7;border-radius:14px;padding:10px;max-width:340px;margin:0 auto;}
+.pp-img{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;flex:none;}
+.pp-noimg,.pr-noimg{background:#f0e9ff;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.poll-voters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.poll-voter{background:#f4efff;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;}
+.poll-winner-banner{text-align:center;font-weight:800;font-size:18px;margin:6px 0 10px;animation:pollPop2 .6s ease-out;}
+.poll-res{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #ece6f7;border-radius:14px;margin-bottom:8px;}
+.poll-res.win{border-color:#f5c542;background:#fffaeb;}
+.pr-img{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;flex:none;}
+.pr-title{font-weight:700;overflow-wrap:anywhere;}
+.pr-meta{font-size:12px;opacity:.7;margin-bottom:4px;}
+.pr-bar{height:6px;border-radius:99px;background:#ece6f7;overflow:hidden;}
+.pr-bar span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);}
+.pr-who{font-size:12px;margin-top:3px;opacity:.85;}
+.pr-count{font-size:22px;font-weight:800;min-width:26px;text-align:center;}
+.poll-mrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0ecf7;}
 </style>
 </head>
 <body>
@@ -3170,6 +3230,561 @@ function ccSwap(){
 }
 async function ccEnsure(){ await ccLoad(ccState.from); ccRefreshView(); }
 
+/* ============ POLLS: travel buddies choose between flight / hotel / activity options ============
+   Stored in the trip's day_titles JSON under "polls" (no database change). Admin creates polls and
+   edits the options; everyone else swipes through the option cards and picks one. The number of
+   voters allowed = the trip's pax. Results appear once everyone has voted (or admin reveals them). */
+const POLL_TYPES = {
+  flight:   { icon:'✈️', label:'Flight',   provider:'Airline' },
+  hotel:    { icon:'🏨', label:'Hotel',    provider:'Hotel / property' },
+  activity: { icon:'🎟️', label:'Activity', provider:'Operator' },
+  other:    { icon:'🗳️', label:'Other',    provider:'Provider' },
+};
+const POLL_CUR = { SGD:'S$', THB:'฿', USD:'US$', EUR:'€', GBP:'£', MYR:'RM', JPY:'¥' };
+const POLL_VOTER_KEY = 'victravels_voter';
+let pollCtx = { tripId:null, pollId:null, view:'list', idx:0, editOpt:null, draftImg:'', origImg:'', newImgs:[] };
+let pollBusy = false;
+
+function pollsOf(trip){
+  try{ const r = trip && trip.dayTitles && trip.dayTitles.polls; return r ? (JSON.parse(r)||[]) : []; }catch(e){ return []; }
+}
+function pollVoters(p){ return Object.keys((p && p.votes) || {}); }
+function pollTotal(trip){ return Math.max(1, Number(trip && trip.pax) || 1); }
+function pollDone(p, trip){ return !!p.revealed || pollVoters(p).length >= pollTotal(trip); }
+function pollVoterName(){ try{ return localStorage.getItem(POLL_VOTER_KEY) || ''; }catch(e){ return ''; } }
+function pollMyVote(p, name){
+  if(!name) return null;
+  const k = pollVoters(p).find(v=>v.toLowerCase() === name.toLowerCase());
+  return k ? { name:k, opt:p.votes[k] } : null;
+}
+function pollUid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function pollPriceText(o){
+  if(o.price==null || o.price==='' || isNaN(Number(o.price))) return '';
+  const sym = POLL_CUR[o.currency] || (o.currency ? o.currency+' ' : '');
+  return `${sym}${Number(o.price).toLocaleString(undefined,{maximumFractionDigits:2})}${o.basis==='total' ? ' total' : ' / pax'}`;
+}
+function pollDateText(o){
+  const a = o.date ? fmtDateShort(o.date) : '';
+  const b = o.endDate ? fmtDateShort(o.endDate) : '';
+  return a && b ? a+' – '+b : (a || b);
+}
+function pollCurrent(){
+  const trip = getTrip(pollCtx.tripId);
+  const poll = pollsOf(trip).find(p=>p.id===pollCtx.pollId) || null;
+  return { trip, poll };
+}
+// Read-modify-write against the freshest copy of the trip's JSON, so two people voting at nearly the
+// same time don't overwrite each other's choices.
+async function pollsMutate(tripId, fn){
+  const trip = getTrip(tripId);
+  if(!trip) return false;
+  let titles = { ...(trip.dayTitles||{}) };
+  try{
+    const { data:row, error } = await sb.from('trips').select('day_titles').eq('id', tripId).single();
+    if(!error && row && row.day_titles) titles = { ...row.day_titles };
+  }catch(e){}
+  let polls = [];
+  try{ polls = titles.polls ? (JSON.parse(titles.polls)||[]) : []; }catch(e){}
+  if(fn(polls) === false) return false;
+  if(polls.length) titles.polls = JSON.stringify(polls); else delete titles.polls;
+  const { error } = await sb.from('trips').update({ day_titles: titles }).eq('id', tripId);
+  if(error){ alert('Could not save: '+error.message); return false; }
+  trip.dayTitles = titles;
+  return true;
+}
+
+/* ---- The polls card (trip page + top of Home) ---- */
+function pollsCardInner(trip){
+  const polls = pollsOf(trip);
+  const admin = isAdmin();
+  const me = pollVoterName();
+  const tot = pollTotal(trip);
+  const rows = polls.map(p=>{
+    const t = POLL_TYPES[p.type] || POLL_TYPES.other;
+    const n = pollVoters(p).length;
+    const done = pollDone(p, trip);
+    const mine = pollMyVote(p, me);
+    const chip = done ? '<span class="poll-chip done">🏆 Results</span>'
+      : mine ? '<span class="poll-chip voted">✓ You voted</span>'
+      : '<span class="poll-chip vote">Vote now</span>';
+    return `<div class="poll-row" onclick="openPoll('${trip.id}','${p.id}')">
+      <div class="poll-row-icon">${t.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="poll-row-title">${escapeHtml(p.title||'Untitled poll')}</div>
+        <div class="poll-row-meta">${(p.options||[]).length} option${(p.options||[]).length===1?'':'s'} · ${n}/${tot} voted</div>
+        <div class="poll-bar"><span style="width:${Math.min(100, Math.round(n/tot*100))}%"></span></div>
+      </div>
+      ${chip}
+      ${admin? `<button type="button" class="btn btn-sm" title="Manage poll" onclick="event.stopPropagation();openPollManage('${trip.id}','${p.id}')">⚙️</button>` : ''}
+    </div>`;
+  }).join('');
+  return `
+    <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span>🗳️ Polls</span>
+      ${admin? `<button type="button" class="btn btn-sm btn-primary" onclick="openNewPollModal('${trip.id}')">+ New poll</button>` : ''}
+    </div>
+    ${polls.length ? rows : '<p class="muted-note" style="margin:0;">No polls yet. Tap “+ New poll” to add one.</p>'}`;
+}
+function pollsCardHtml(trip){
+  if(!trip) return '';
+  if(!pollsOf(trip).length && !isAdmin()) return '';
+  return `<div class="card polls-card" data-polls-trip="${trip.id}">${pollsCardInner(trip)}</div>`;
+}
+function pollsRefreshCards(){
+  document.querySelectorAll('[data-polls-trip]').forEach(el=>{
+    const t = getTrip(el.getAttribute('data-polls-trip'));
+    if(t){
+      if(!pollsOf(t).length && !isAdmin()){ el.remove(); return; }
+      el.innerHTML = pollsCardInner(t);
+    }
+  });
+}
+
+/* ---- Open a poll ---- */
+function openPoll(tripId, pollId){
+  pollCtx = { tripId, pollId, view:'', idx:0, editOpt:null, draftImg:'', origImg:'', newImgs:[] };
+  const { trip, poll } = pollCurrent();
+  if(!poll) return;
+  const name = pollVoterName();
+  const mine = pollMyVote(poll, name);
+  if(pollDone(poll, trip)) pollCtx.view = 'results';
+  else if(!name || (!mine && pollVoters(poll).length >= pollTotal(trip))) pollCtx.view = 'name';
+  else pollCtx.view = mine ? 'status' : 'vote';
+  openModal(pollHtml(), true);
+  modalPreventOutsideClose = true;
+  pollAfter();
+}
+function pollRefresh(){
+  const el = document.getElementById('modal-content');
+  if(el && document.getElementById('poll-modal-root')){ el.innerHTML = pollHtml(); pollAfter(); }
+}
+function pollAfter(){ if(pollCtx.view==='vote') pollBindDeck(); }
+function pollHeader(poll, sub){
+  const t = POLL_TYPES[poll.type] || POLL_TYPES.other;
+  return `<div class="modal-header"><div style="min-width:0;"><h3 style="margin:0;">${t.icon} ${escapeHtml(poll.title||'Poll')}</h3>${sub? `<div class="muted-note" style="margin:2px 0 0;">${sub}</div>` : ''}</div><button class="modal-close" onclick="closeModal()">&times;</button></div>`;
+}
+function pollHtml(){
+  const { trip, poll } = pollCurrent();
+  if(!poll) return `<div id="poll-modal-root"><div class="modal-header"><h3>Poll</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted-note">This poll was removed.</p></div>`;
+  let v = pollCtx.view;
+  const manage = v==='manage' || v==='opt';
+  if(!manage && v!=='results' && pollDone(poll, trip)) v = pollCtx.view = 'results';
+  let body = '';
+  if(v==='name') body = pollNameHtml(poll, trip);
+  else if(v==='vote') body = pollVoteHtml(poll, trip);
+  else if(v==='status') body = pollStatusHtml(poll, trip);
+  else if(v==='results') body = pollResultsHtml(poll, trip);
+  else if(v==='manage') body = pollManageHtml(poll, trip);
+  else if(v==='opt') body = pollOptFormHtml(poll, trip);
+  return `<div id="poll-modal-root" class="poll-modal">${body}</div>`;
+}
+
+/* ---- Who's voting ---- */
+function pollNameHtml(poll, trip){
+  const tot = pollTotal(trip);
+  const voters = pollVoters(poll);
+  return `${pollHeader(poll, `${voters.length}/${tot} voted`)}
+    <p style="margin:6px 0 12px;">Who's voting? Enter the name you'd like your vote to show under.</p>
+    <div class="field"><input type="text" id="poll-name" value="${escapeHtml(pollVoterName())}" placeholder="Your name" maxlength="24" onkeydown="if(event.key==='Enter')pollNameSubmit()"></div>
+    <div class="muted-note" id="poll-name-err" style="color:#c0392b;min-height:16px;margin:0 0 6px;"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="pollNameSubmit()">Continue</button></div>`;
+}
+function pollNameSubmit(){
+  const { trip, poll } = pollCurrent();
+  const name = (document.getElementById('poll-name').value || '').trim();
+  const err = document.getElementById('poll-name-err');
+  if(!name){ err.textContent = 'Please enter a name.'; return; }
+  const mine = pollMyVote(poll, name);
+  if(!mine && pollVoters(poll).length >= pollTotal(trip)){
+    err.textContent = `All ${pollTotal(trip)} spots are taken (${pollVoters(poll).join(', ')}). Use your own name from that list.`;
+    return;
+  }
+  try{ localStorage.setItem(POLL_VOTER_KEY, mine ? mine.name : name); }catch(e){}
+  pollCtx.view = mine ? 'status' : 'vote';
+  pollRefresh();
+}
+
+/* ---- Swipe deck ---- */
+function pollCardHtml(o, depth, type){
+  const t = POLL_TYPES[type] || POLL_TYPES.other;
+  const img = o.image ? `<div class="pc-img" style="background-image:url('${escapeHtml(coverPublicUrl(o.image))}')"></div>`
+                      : `<div class="pc-img pc-noimg"><span>${t.icon}</span></div>`;
+  const chips = [pollDateText(o) && '📅 '+escapeHtml(pollDateText(o)), o.time && '⏰ '+escapeHtml(o.time), pollPriceText(o) && '💰 '+escapeHtml(pollPriceText(o))].filter(Boolean);
+  const top = depth===0;
+  return `<div class="poll-opt-card depth-${depth}" ${top?'id="poll-top"':''}>
+    ${img}
+    ${top? '<div class="pc-stamp pc-like">PREFER ❤️</div><div class="pc-stamp pc-nope">NEXT ➜</div>' : ''}
+    <div class="pc-body">
+      ${o.provider? `<div class="pc-provider">${escapeHtml(o.provider)}</div>` : ''}
+      <div class="pc-title">${escapeHtml(o.title||'Option')}</div>
+      ${chips.length? `<div class="pc-chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>` : ''}
+      ${o.notes? `<div class="pc-notes">${escapeHtml(o.notes)}</div>` : ''}
+      ${o.link? `<a class="nav-btn" href="${escapeHtml(o.link)}" target="_blank" rel="noopener">🔗 More details</a>` : ''}
+    </div>
+  </div>`;
+}
+function pollDeckInner(poll){
+  const opts = poll.options || [];
+  const n = opts.length;
+  if(!n) return '<p class="muted-note" style="text-align:center;">No options have been added yet.</p>';
+  const cards = [0,1,2].filter(i=>i<n).map(i=>({ o:opts[(pollCtx.idx+i)%n], d:i }));
+  return cards.reverse().map(c=>pollCardHtml(c.o, c.d, poll.type)).join('');
+}
+function pollVoteHtml(poll, trip){
+  const n = (poll.options||[]).length;
+  const me = pollVoterName();
+  return `${pollHeader(poll, `Voting as <strong>${escapeHtml(me)}</strong> · <a href="#" onclick="pollCtx.view='name';pollRefresh();return false;">not you?</a>`)}
+    <div class="muted-note" style="text-align:center;margin:4px 0 10px;">Swipe right (or tap ❤️) on the one you prefer · swipe left for the next</div>
+    <div class="poll-deck" id="poll-deck">${pollDeckInner(poll)}</div>
+    <div class="poll-counter" id="poll-counter">${n? ((pollCtx.idx % n)+1)+' / '+n : ''}</div>
+    <div class="poll-actions">
+      <button type="button" class="poll-btn poll-btn-next" onclick="pollNext()" ${n<2?'disabled':''} title="Next option">✕</button>
+      <button type="button" class="poll-btn poll-btn-like" onclick="pollChoose()" ${n?'':'disabled'} title="I prefer this">❤️</button>
+    </div>`;
+}
+function pollBindDeck(){
+  const el = document.getElementById('poll-top');
+  if(!el) return;
+  let sx = 0, dx = 0, drag = false;
+  const like = el.querySelector('.pc-like'), nope = el.querySelector('.pc-nope');
+  el.addEventListener('pointerdown', e=>{
+    if(e.target.closest('a,button')) return;
+    drag = true; sx = e.clientX; dx = 0;
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    el.style.transition = 'none';
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    dx = e.clientX - sx;
+    el.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`;
+    if(like) like.style.opacity = Math.max(0, Math.min(1, dx/110));
+    if(nope) nope.style.opacity = Math.max(0, Math.min(1, -dx/110));
+  });
+  const end = ()=>{
+    if(!drag) return;
+    drag = false;
+    el.style.transition = '';
+    if(dx > 110) pollChoose();
+    else if(dx < -110) pollNext();
+    else { el.style.transform = ''; if(like) like.style.opacity = 0; if(nope) nope.style.opacity = 0; }
+    dx = 0;
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+function pollNext(){
+  if(pollBusy) return;
+  const { poll } = pollCurrent();
+  const n = poll && poll.options ? poll.options.length : 0;
+  if(n < 2) return;
+  const el = document.getElementById('poll-top');
+  pollBusy = true;
+  if(el){ el.style.transition = 'transform .28s ease, opacity .28s ease'; el.style.transform = 'translateX(-130%) rotate(-18deg)'; el.style.opacity = '0'; }
+  setTimeout(()=>{
+    pollCtx.idx = (pollCtx.idx + 1) % n;
+    const deck = document.getElementById('poll-deck');
+    if(deck){ deck.innerHTML = pollDeckInner(poll); pollBindDeck(); }
+    const c = document.getElementById('poll-counter'); if(c) c.textContent = (pollCtx.idx+1)+' / '+n;
+    pollBusy = false;
+  }, 260);
+}
+function pollBurst(){
+  const deck = document.getElementById('poll-deck');
+  if(!deck) return;
+  const b = document.createElement('div');
+  b.className = 'poll-burst';
+  b.innerHTML = Array.from({length:10}).map((_,i)=>`<span style="--a:${i*36}deg;--d:${(0.55+Math.random()*0.35).toFixed(2)}s">❤️</span>`).join('') + '<div class="poll-burst-text">Chosen! 💖</div>';
+  deck.appendChild(b);
+}
+async function pollChoose(){
+  if(pollBusy) return;
+  const { trip, poll } = pollCurrent();
+  const name = pollVoterName();
+  const opts = (poll && poll.options) || [];
+  if(!poll || !opts.length || !name) return;
+  const opt = opts[pollCtx.idx % opts.length];
+  pollBusy = true;
+  const el = document.getElementById('poll-top');
+  if(el){ el.style.transition = 'transform .45s ease, opacity .45s ease'; el.style.transform = 'translateX(140%) rotate(22deg)'; el.style.opacity = '0'; }
+  pollBurst();
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{
+    const p = polls.find(x=>x.id===pollCtx.pollId);
+    if(!p) return false;
+    p.votes = p.votes || {};
+    const existing = Object.keys(p.votes).find(k=>k.toLowerCase()===name.toLowerCase());
+    if(!existing && Object.keys(p.votes).length >= pollTotal(trip)){ alert('Sorry — all the voting spots have just been taken.'); return false; }
+    p.votes[existing || name] = opt.id;
+  });
+  await new Promise(r=>setTimeout(r, 750)); // let the animation play
+  pollBusy = false;
+  if(!ok){ pollRefresh(); return; }
+  pollCtx.view = 'status';
+  pollRefresh();
+  pollsRefreshCards();
+}
+
+/* ---- After voting ---- */
+function pollStatusHtml(poll, trip){
+  const name = pollVoterName();
+  const mine = pollMyVote(poll, name);
+  const opt = mine && (poll.options||[]).find(o=>o.id===mine.opt);
+  const tot = pollTotal(trip), voters = pollVoters(poll);
+  return `${pollHeader(poll, `${voters.length}/${tot} voted`)}
+    <div class="poll-thanks">
+      <div class="poll-check">✓</div>
+      <div style="font-weight:700;font-size:16px;margin:6px 0 2px;">Thanks, ${escapeHtml(mine?mine.name:name)}!</div>
+      <div class="muted-note" style="margin:0 0 10px;">You picked</div>
+      <div class="poll-picked">${opt && opt.image ? `<div class="pp-img" style="background-image:url('${escapeHtml(coverPublicUrl(opt.image))}')"></div>` : `<div class="pp-img pp-noimg">${(POLL_TYPES[poll.type]||POLL_TYPES.other).icon}</div>`}
+        <div style="min-width:0;"><div style="font-weight:700;">${escapeHtml(opt?opt.title:'(option removed)')}</div>${opt&&opt.provider? `<div class="muted-note" style="margin:0;">${escapeHtml(opt.provider)}</div>` : ''}</div></div>
+    </div>
+    <div class="poll-bar big"><span style="width:${Math.round(voters.length/tot*100)}%"></span></div>
+    <div class="muted-note" style="text-align:center;margin:6px 0 12px;">Waiting for everyone — results appear when all ${tot} have voted.</div>
+    <div class="poll-voters">${voters.map(v=>`<span class="poll-voter">✓ ${escapeHtml(v)}</span>`).join('')}</div>
+    <div class="modal-footer"><button class="btn" onclick="pollCtx.view='vote';pollRefresh();">Change my vote</button><button class="btn btn-primary" onclick="closeModal()">Close</button></div>`;
+}
+
+/* ---- Results ---- */
+function pollResultsHtml(poll, trip){
+  const tot = pollTotal(trip);
+  const votes = poll.votes || {};
+  const counts = {};
+  Object.values(votes).forEach(id=>{ counts[id] = (counts[id]||0) + 1; });
+  const opts = (poll.options||[]).map(o=>({ o, n: counts[o.id]||0, who: Object.keys(votes).filter(k=>votes[k]===o.id) }))
+    .sort((a,b)=>b.n-a.n);
+  const top = opts.length ? opts[0].n : 0;
+  const winners = opts.filter(x=>x.n===top && top>0).length;
+  const totalVotes = Object.keys(votes).length || 1;
+  return `${pollHeader(poll, `Results · ${Object.keys(votes).length}/${tot} voted${poll.revealed && Object.keys(votes).length<tot ? ' (revealed early)' : ''}`)}
+    ${top>0? `<div class="poll-winner-banner">${winners>1 ? "🤝 It's a tie!" : '🏆 Winner'}</div>` : ''}
+    <div class="poll-results">
+      ${opts.map(x=>`
+        <div class="poll-res ${x.n===top && top>0 ? 'win' : ''}">
+          ${x.o.image ? `<div class="pr-img" style="background-image:url('${escapeHtml(coverPublicUrl(x.o.image))}')"></div>` : `<div class="pr-img pr-noimg">${(POLL_TYPES[poll.type]||POLL_TYPES.other).icon}</div>`}
+          <div style="flex:1;min-width:0;">
+            <div class="pr-title">${x.n===top && top>0 ? '🏆 ' : ''}${escapeHtml(x.o.title||'Option')}</div>
+            <div class="pr-meta">${[x.o.provider, pollPriceText(x.o), pollDateText(x.o)].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+            <div class="pr-bar"><span style="width:${Math.round(x.n/totalVotes*100)}%"></span></div>
+            <div class="pr-who">${x.who.length ? x.who.map(escapeHtml).join(', ') : '<span style="opacity:.6;">No votes</span>'}</div>
+          </div>
+          <div class="pr-count">${x.n}</div>
+        </div>`).join('')}
+    </div>
+    <div class="modal-footer">${isAdmin()? `<button class="btn" onclick="pollCtx.view='manage';pollRefresh();">⚙️ Manage</button>` : ''}<button class="btn btn-primary" onclick="closeModal()">Close</button></div>`;
+}
+
+/* ---- Admin: create / manage ---- */
+function openNewPollModal(tripId){
+  openModal(`
+    <div class="modal-header"><h3>🗳️ New poll</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="field"><label class="field-label">Poll title</label><input type="text" id="np-title" placeholder="e.g. Which flight to Bangkok?"></div>
+    <div class="field"><label class="field-label">What are people choosing?</label>
+      <select id="np-type">${Object.entries(POLL_TYPES).map(([k,t])=>`<option value="${k}">${t.icon} ${t.label}</option>`).join('')}</select></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createPoll('${tripId}')">Create &amp; add options</button></div>`);
+  modalPreventOutsideClose = true;
+}
+async function createPoll(tripId){
+  const title = document.getElementById('np-title').value.trim();
+  const type = document.getElementById('np-type').value;
+  if(!title){ alert('Please enter a title.'); return; }
+  const id = pollUid();
+  const ok = await pollsMutate(tripId, polls=>{ polls.push({ id, title, type, options:[], votes:{}, created:Date.now() }); });
+  if(!ok) return;
+  pollsRefreshCards();
+  openPollManage(tripId, id);
+}
+function openPollManage(tripId, pollId){
+  pollCtx = { tripId, pollId, view:'manage', idx:0, editOpt:null, draftImg:'', origImg:'', newImgs:[] };
+  openModal(pollHtml(), true);
+  modalPreventOutsideClose = true;
+}
+function pollManageHtml(poll, trip){
+  const tot = pollTotal(trip), voters = pollVoters(poll);
+  const opts = poll.options || [];
+  const ic = (POLL_TYPES[poll.type]||POLL_TYPES.other).icon;
+  return `<div class="modal-header"><h3>⚙️ Manage poll</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="field-row">
+      <div class="field" style="flex:2;"><label class="field-label">Title</label><input type="text" id="pm-title" value="${escapeHtml(poll.title||'')}"></div>
+      <div class="field"><label class="field-label">Type</label><select id="pm-type">${Object.entries(POLL_TYPES).map(([k,t])=>`<option value="${k}" ${poll.type===k?'selected':''}>${t.icon} ${t.label}</option>`).join('')}</select></div>
+    </div>
+    <button class="btn btn-sm" onclick="pollSaveMeta()">Save title &amp; type</button>
+
+    <div class="section-title" style="margin-top:16px;">Options (${opts.length})</div>
+    ${opts.length? opts.map(o=>`
+      <div class="poll-mrow">
+        ${o.image ? `<div class="pr-img" style="background-image:url('${escapeHtml(coverPublicUrl(o.image))}')"></div>` : `<div class="pr-img pr-noimg">${ic}</div>`}
+        <div style="flex:1;min-width:0;"><div style="font-weight:700;overflow-wrap:anywhere;">${escapeHtml(o.title||'Option')}</div>
+          <div class="muted-note" style="margin:0;">${[o.provider, pollPriceText(o), pollDateText(o), o.time].filter(Boolean).map(escapeHtml).join(' · ')}</div></div>
+        <div style="white-space:nowrap;"><button class="btn btn-sm" onclick="pollEditOpt('${o.id}')">Edit</button> <button class="btn btn-sm" style="color:#c0392b;" onclick="pollDeleteOpt('${o.id}')">Delete</button></div>
+      </div>`).join('') : '<p class="muted-note">No options yet.</p>'}
+    <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="pollEditOpt(null)">+ Add option</button>
+
+    <div class="section-title" style="margin-top:18px;">Votes · ${voters.length}/${tot}</div>
+    ${voters.length? `<div class="poll-voters">${voters.map(v=>{
+        const o = opts.find(x=>x.id===poll.votes[v]);
+        return `<span class="poll-voter">${escapeHtml(v)} → ${escapeHtml(o?o.title:'?')} <a href="#" title="Remove this vote" onclick="pollRemoveVote(decodeURIComponent('${encodeURIComponent(v)}'));return false;" style="color:#c0392b;margin-left:4px;">✕</a></span>`;
+      }).join('')}</div>` : '<p class="muted-note" style="margin:0;">No votes yet.</p>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="btn btn-sm" onclick="pollToggleReveal()">${poll.revealed ? '↩︎ Reopen voting' : '👁 Reveal results now'}</button>
+      <button class="btn btn-sm" onclick="pollResetVotes()">Reset all votes</button>
+      <button class="btn btn-sm" style="color:#c0392b;" onclick="pollDelete()">Delete poll</button>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="pollCtx.view='results';pollRefresh();">Preview results</button><button class="btn btn-primary" onclick="closeModal()">Done</button></div>`;
+}
+async function pollSaveMeta(){
+  const title = document.getElementById('pm-title').value.trim();
+  if(!title){ alert('Title can\'t be empty.'); return; }
+  const type = document.getElementById('pm-type').value;
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{ const p = polls.find(x=>x.id===pollCtx.pollId); if(!p) return false; p.title = title; p.type = type; });
+  if(ok){ showToast('Saved'); pollsRefreshCards(); pollRefresh(); }
+}
+async function pollToggleReveal(){
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{ const p = polls.find(x=>x.id===pollCtx.pollId); if(!p) return false; p.revealed = !p.revealed; });
+  if(ok){ pollsRefreshCards(); pollRefresh(); }
+}
+async function pollResetVotes(){
+  if(!confirm('Clear every vote on this poll? People will be able to vote again.')) return;
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{ const p = polls.find(x=>x.id===pollCtx.pollId); if(!p) return false; p.votes = {}; p.revealed = false; });
+  if(ok){ pollsRefreshCards(); pollRefresh(); }
+}
+async function pollRemoveVote(name){
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{ const p = polls.find(x=>x.id===pollCtx.pollId); if(!p||!p.votes) return false; delete p.votes[name]; });
+  if(ok){ pollsRefreshCards(); pollRefresh(); }
+}
+async function pollDelete(){
+  if(!confirm('Delete this whole poll, its options and all votes? This can\'t be undone.')) return;
+  const { poll } = pollCurrent();
+  const paths = ((poll && poll.options) || []).map(o=>o.image).filter(Boolean);
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{ const i = polls.findIndex(x=>x.id===pollCtx.pollId); if(i<0) return false; polls.splice(i,1); });
+  if(!ok) return;
+  if(paths.length){ try{ await sb.storage.from('attachments').remove(paths); }catch(e){} }
+  closeModal(); pollsRefreshCards();
+}
+async function pollDeleteOpt(optId){
+  if(!confirm('Delete this option? Any votes for it will be removed.')) return;
+  const { poll } = pollCurrent();
+  const o = poll && (poll.options||[]).find(x=>x.id===optId);
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{
+    const p = polls.find(x=>x.id===pollCtx.pollId); if(!p) return false;
+    p.options = (p.options||[]).filter(x=>x.id!==optId);
+    Object.keys(p.votes||{}).forEach(k=>{ if(p.votes[k]===optId) delete p.votes[k]; });
+  });
+  if(ok){ if(o && o.image){ try{ await sb.storage.from('attachments').remove([o.image]); }catch(e){} } pollsRefreshCards(); pollRefresh(); }
+}
+
+/* ---- Option form ---- */
+function pollEditOpt(optId){
+  const { poll } = pollCurrent();
+  const o = optId ? (poll.options||[]).find(x=>x.id===optId) : null;
+  pollCtx.editOpt = o ? o.id : null;
+  pollCtx.draftImg = o ? (o.image || '') : '';
+  pollCtx.origImg = o ? (o.image || '') : '';
+  pollCtx.newImgs = [];
+  pollCtx.view = 'opt';
+  pollRefresh();
+}
+function pollOptFormHtml(poll, trip){
+  const o = pollCtx.editOpt ? (poll.options||[]).find(x=>x.id===pollCtx.editOpt) : null;
+  const t = POLL_TYPES[poll.type] || POLL_TYPES.other;
+  const v = k => escapeHtml(o && o[k] != null ? o[k] : '');
+  return `<div class="modal-header"><h3>${o?'Edit option':'New option'}</h3><button class="modal-close" onclick="pollOptCancel()">&times;</button></div>
+    <div class="field"><label class="field-label">Title *</label><input type="text" id="po-title" value="${v('title')}" placeholder="${poll.type==='flight'?'e.g. SQ972 SIN → BKK, 08:25':poll.type==='hotel'?'e.g. Riverside Boutique Hotel':'e.g. Phi Phi island day tour'}"></div>
+    <div class="field"><label class="field-label">${t.provider}</label><input type="text" id="po-provider" value="${v('provider')}"></div>
+    <div class="field-row">
+      <div class="field"><label class="field-label">Date</label><input type="date" id="po-date" value="${v('date')}"></div>
+      <div class="field"><label class="field-label">${poll.type==='hotel'?'Check-out':'Until (optional)'}</label><input type="date" id="po-end" value="${v('endDate')}"></div>
+      <div class="field"><label class="field-label">Time</label><input type="time" id="po-time" value="${v('time')}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field" style="flex:2;"><label class="field-label">Price</label><input type="number" step="0.01" inputmode="decimal" id="po-price" value="${v('price')}"></div>
+      <div class="field"><label class="field-label">Currency</label><select id="po-cur">${Object.keys(POLL_CUR).map(c=>`<option ${((o&&o.currency)||'SGD')===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label class="field-label">Price is</label><select id="po-basis"><option value="pax" ${!(o&&o.basis==='total')?'selected':''}>per person</option><option value="total" ${o&&o.basis==='total'?'selected':''}>total</option></select></div>
+    </div>
+    <div class="field"><label class="field-label">Link</label><input type="text" id="po-link" value="${v('link')}" placeholder="https://…"></div>
+    <div class="field"><label class="field-label">Notes</label><textarea id="po-notes" rows="3" placeholder="Baggage, cancellation, what's included…">${v('notes')}</textarea></div>
+    <div class="field"><label class="field-label">Image</label>
+      <input type="file" accept="image/*" onchange="pollOptImage(event)">
+      <div id="po-img-prev" style="margin-top:6px;">${pollImgPrevHtml()}</div></div>
+    <div class="modal-footer"><button class="btn" onclick="pollOptCancel()">Cancel</button><button class="btn btn-primary" onclick="pollOptSave()">Save option</button></div>`;
+}
+function pollImgPrevHtml(){
+  if(!pollCtx.draftImg) return '';
+  return `<div style="display:flex;align-items:center;gap:10px;"><div class="pr-img" style="width:96px;height:64px;background-image:url('${escapeHtml(coverPublicUrl(pollCtx.draftImg))}')"></div><button type="button" class="btn btn-sm" onclick="pollOptRemoveImage()">Remove image</button></div>`;
+}
+async function pollOptImage(e){
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  beginLoading();
+  try{
+    let blob = file, name = sanitizeFileName(file.name);
+    try{ blob = await compressImageFile(file, 400*1024); name = withJpgExt(file.name); }catch(_){}
+    const path = `shared/polls/${Date.now()}_${Math.random().toString(36).slice(2,6)}_${name}`;
+    const { error } = await sb.storage.from('attachments').upload(path, blob);
+    if(error){ alert('Image upload failed: '+error.message); return; }
+    if(pollCtx.draftImg && pollCtx.newImgs.includes(pollCtx.draftImg)){ sb.storage.from('attachments').remove([pollCtx.draftImg]).catch(()=>{}); }
+    pollCtx.draftImg = path; pollCtx.newImgs.push(path);
+    const box = document.getElementById('po-img-prev'); if(box) box.innerHTML = pollImgPrevHtml();
+  } finally { endLoading(); }
+}
+function pollOptRemoveImage(){
+  if(pollCtx.draftImg && pollCtx.newImgs.includes(pollCtx.draftImg)) sb.storage.from('attachments').remove([pollCtx.draftImg]).catch(()=>{});
+  pollCtx.draftImg = '';
+  const box = document.getElementById('po-img-prev'); if(box) box.innerHTML = '';
+}
+async function pollOptCancel(){
+  const orphan = pollCtx.newImgs.filter(p=>p!==pollCtx.origImg);
+  if(orphan.length){ try{ await sb.storage.from('attachments').remove(orphan); }catch(e){} }
+  pollCtx.newImgs = []; pollCtx.view = 'manage'; pollRefresh();
+}
+async function pollOptSave(){
+  const g = id => document.getElementById(id).value.trim();
+  const title = g('po-title');
+  if(!title){ alert('Please enter a title.'); return; }
+  const linkRaw = g('po-link');
+  const link = linkRaw ? noteSafeUrl(linkRaw) : '';
+  if(linkRaw && !link){ alert('That link doesn\'t look valid.'); return; }
+  const priceRaw = g('po-price');
+  const vals = { title, provider:g('po-provider'), date:g('po-date'), endDate:g('po-end'), time:g('po-time'),
+    price: priceRaw==='' ? '' : Number(priceRaw), currency: document.getElementById('po-cur').value, basis: document.getElementById('po-basis').value,
+    link, notes:g('po-notes'), image: pollCtx.draftImg || '' };
+  const editId = pollCtx.editOpt;
+  const ok = await pollsMutate(pollCtx.tripId, polls=>{
+    const p = polls.find(x=>x.id===pollCtx.pollId); if(!p) return false;
+    p.options = p.options || [];
+    if(editId){ const i = p.options.findIndex(x=>x.id===editId); if(i<0) return false; p.options[i] = { ...p.options[i], ...vals }; }
+    else p.options.push({ id:pollUid(), ...vals });
+  });
+  if(!ok) return;
+  if(pollCtx.origImg && pollCtx.origImg !== vals.image){ try{ await sb.storage.from('attachments').remove([pollCtx.origImg]); }catch(e){} }
+  const orphan = pollCtx.newImgs.filter(p=>p!==vals.image);
+  if(orphan.length){ try{ await sb.storage.from('attachments').remove(orphan); }catch(e){} }
+  pollCtx.newImgs = []; pollCtx.view = 'manage';
+  pollsRefreshCards(); pollRefresh();
+  showToast('Option saved');
+}
+
+/* ---- Keep everyone's screen up to date (votes from other phones) ---- */
+async function pollsSyncTick(){
+  if(document.hidden || (typeof offlineMode!=='undefined' && offlineMode) || !navigator.onLine) return;
+  const modalOpen = !!document.getElementById('poll-modal-root');
+  let tripId = null;
+  if(modalOpen && pollCtx.tripId) tripId = pollCtx.tripId;
+  else if(ui.view==='home') tripId = ui.homeTripId;
+  else if(ui.view==='tripDetail') tripId = ui.detailTripId;
+  const trip = tripId && getTrip(tripId);
+  if(!trip) return;
+  try{
+    const { data:row, error } = await sb.from('trips').select('day_titles').eq('id', tripId).single();
+    if(error || !row) return;
+    const fresh = (row.day_titles||{}).polls || '';
+    const cur = (trip.dayTitles||{}).polls || '';
+    if(fresh === cur) return;
+    trip.dayTitles = row.day_titles || {};
+    pollsRefreshCards();
+    if(modalOpen && !['vote','opt','name'].includes(pollCtx.view) && !pollBusy) pollRefresh();
+  }catch(e){}
+}
+setInterval(pollsSyncTick, 12000);
+
 /* ============ HOME ============ */
 function renderHome(){
   if(data.trips.length===0){
@@ -3202,6 +3817,7 @@ function renderHome(){
           </select>`
         : `<div class="home-trip-label">✈️ ${escapeHtml(trip.name)}${isLocked(trip)?' 🔒':''}</div>`}
     </div>
+    ${viewable ? pollsCardHtml(trip) : ''}
     ${renderCurrencyConverterCard()}
     ${!viewable ? `
       <div class="card" style="text-align:center;padding:24px;">
@@ -3740,6 +4356,8 @@ function renderTripDetail(){
       </div>
     </div>
 
+    ${pollsCardHtml(trip) ? `<div style="margin-bottom:22px;">${pollsCardHtml(trip)}</div>` : ''}
+
     ${(trip.items||[]).length? `
     <div class="card map-card" id="map-card" style="margin-bottom:22px;padding:18px;">
       <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
@@ -4175,6 +4793,7 @@ function offlineCollectUrls(){
     (t.expenses||[]).forEach(e=>addPath(e.receiptPath));
     (t.shoppingItems||[]).forEach(s=>addPath(s.imagePath));
     Object.values(t.dayTitles||{}).forEach(v=>{ if(typeof v==='string') scan(v); });
+    try{ (JSON.parse((t.dayTitles||{}).polls||'[]')||[]).forEach(p=>(p.options||[]).forEach(o=>addPath(o.image))); }catch(e){}
     try{
       const notes = t.dayTitles && t.dayTitles.notes2 ? JSON.parse(t.dayTitles.notes2) : [];
       notes.forEach(n=>{ (n.files||[]).forEach(f=>addPath(f.path)); scan(n.body); });
