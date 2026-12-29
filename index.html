@@ -3460,6 +3460,7 @@ function pollGridCardHtml(o, type, mineId){
       ${o.link? `<a class="nav-btn" href="${escapeHtml(o.link)}" target="_blank" rel="noopener">🔗 More details</a>` : ''}
     </div>
     <div class="pc-foot"><button type="button" class="poll-btn poll-btn-like" onclick="pollChooseOpt('${o.id}')" title="I prefer this">❤️</button></div>
+    ${mineId===o.id?'<div class="muted-note" style="text-align:center;margin:-8px 0 10px;">Your current pick</div>':''}
   </div>`;
 }
 function pollVoteHtml(poll, trip){
@@ -3523,6 +3524,12 @@ function pollBurst(card){
   b.innerHTML = Array.from({length:10}).map((_,i)=>`<span style="--a:${i*36}deg;--d:${(0.55+Math.random()*0.35).toFixed(2)}s">❤️</span>`).join('') + '<div class="poll-burst-text">Chosen! 💖</div>';
   card.appendChild(b);
 }
+function pollChangeVote(){
+  pollBusy = false;
+  pollCtx.view = 'vote';
+  pollRefresh();
+  const g = document.querySelector('#poll-modal-root'); if(g && g.scrollIntoView) g.scrollIntoView({block:'start'});
+}
 async function pollChooseOpt(optId){
   if(pollBusy) return;
   const { trip, poll } = pollCurrent();
@@ -3534,14 +3541,17 @@ async function pollChooseOpt(optId){
     grid.classList.add('chosen');
     grid.querySelectorAll('.poll-gcard').forEach(c=>{ if(c.dataset.opt===optId){ c.classList.add('picked'); pollBurst(c); } });
   }
-  const ok = await pollsMutate(pollCtx.tripId, polls=>{
-    const p = polls.find(x=>x.id===pollCtx.pollId);
-    if(!p) return false;
-    p.votes = p.votes || {};
-    const existing = Object.keys(p.votes).find(k=>k.toLowerCase()===name.toLowerCase());
-    if(!existing && Object.keys(p.votes).length >= pollTotal(trip)){ alert('Sorry — all the voting spots have just been taken.'); return false; }
-    p.votes[existing || name] = optId;
-  });
+  let ok = false;
+  try{
+    ok = await pollsMutate(pollCtx.tripId, polls=>{
+      const p = polls.find(x=>x.id===pollCtx.pollId);
+      if(!p) return false;
+      p.votes = p.votes || {};
+      const existing = Object.keys(p.votes).find(k=>k.toLowerCase()===name.toLowerCase());
+      if(!existing && Object.keys(p.votes).length >= pollTotal(trip)){ alert('Sorry — all the voting spots have just been taken.'); return false; }
+      p.votes[existing || name] = optId;
+    });
+  }catch(e){ ok = false; alert('Could not save your vote. Please try again.'); }
   await new Promise(r=>setTimeout(r, 900));
   pollBusy = false;
   if(!ok){ pollRefresh(); return; }
@@ -3567,7 +3577,7 @@ function pollStatusHtml(poll, trip){
     <div class="poll-bar big"><span style="width:${Math.round(voters.length/tot*100)}%"></span></div>
     <div class="muted-note" style="text-align:center;margin:6px 0 12px;">Waiting for everyone — results appear when all ${tot} have voted.</div>
     <div class="poll-voters">${voters.map(v=>`<span class="poll-voter">✓ ${escapeHtml(v)}</span>`).join('')}</div>
-    <div class="modal-footer"><button class="btn" onclick="pollCtx.view='vote';pollRefresh();">Change my vote</button><button class="btn btn-primary" onclick="closeModal()">Close</button></div>`;
+    <div class="modal-footer"><button type="button" class="btn" onclick="pollChangeVote()">Change my vote</button><button class="btn btn-primary" onclick="closeModal()">Close</button></div>`;
 }
 
 /* ---- Results ---- */
