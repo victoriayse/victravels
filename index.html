@@ -1057,6 +1057,18 @@
 .pr-who{font-size:12px;margin-top:3px;opacity:.85;}
 .pr-count{font-size:22px;font-weight:800;min-width:26px;text-align:center;}
 .poll-mrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0ecf7;}
+
+.poll-modal{max-width:100%;}
+.poll-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:stretch;}
+.poll-gcard{position:relative;background:#fff;border-radius:18px;box-shadow:0 6px 22px rgba(60,30,120,.14);overflow:hidden;display:flex;flex-direction:column;transition:transform .35s,opacity .35s,box-shadow .35s;}
+.poll-gcard .pc-img{height:150px;}
+.poll-gcard .pc-body{overflow:visible;}
+.poll-gcard.mine{box-shadow:0 0 0 2px #f9a8d4,0 6px 22px rgba(236,72,153,.2);}
+.pc-foot{display:flex;justify-content:center;padding:4px 0 14px;}
+.poll-grid.chosen .poll-gcard:not(.picked){opacity:.3;transform:scale(.96);}
+.poll-gcard.picked{transform:scale(1.03);box-shadow:0 0 0 3px #f472b6,0 10px 30px rgba(236,72,153,.35);}
+.poll-btn-like{background:#fbcfe8 !important;}
+.poll-btn-like:hover{background:#f9a8d4 !important;}
 </style>
 </head>
 <body>
@@ -3430,17 +3442,30 @@ function pollDeckInner(poll){
   const cards = [0,1,2].filter(i=>i<n).map(i=>({ o:opts[(pollCtx.idx+i)%n], d:i }));
   return cards.reverse().map(c=>pollCardHtml(c.o, c.d, poll.type)).join('');
 }
+function pollGridCardHtml(o, type, mineId){
+  const t = POLL_TYPES[type] || POLL_TYPES.other;
+  const img = o.image ? `<div class="pc-img" style="background-image:url('${escapeHtml(coverPublicUrl(o.image))}')"></div>`
+                      : `<div class="pc-img pc-noimg"><span>${t.icon}</span></div>`;
+  const chips = [pollDateText(o) && '📅 '+escapeHtml(pollDateText(o)), o.time && '⏰ '+escapeHtml(o.time), pollPriceText(o) && '💰 '+escapeHtml(pollPriceText(o))].filter(Boolean);
+  return `<div class="poll-gcard ${mineId===o.id?'mine':''}" data-opt="${o.id}">
+    ${img}
+    <div class="pc-body">
+      ${o.provider? `<div class="pc-provider">${escapeHtml(o.provider)}</div>` : ''}
+      <div class="pc-title">${escapeHtml(o.title||'Option')}</div>
+      ${chips.length? `<div class="pc-chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>` : ''}
+      ${o.notes? `<div class="pc-notes">${escapeHtml(o.notes)}</div>` : ''}
+      ${o.link? `<a class="nav-btn" href="${escapeHtml(o.link)}" target="_blank" rel="noopener">🔗 More details</a>` : ''}
+    </div>
+    <div class="pc-foot"><button type="button" class="poll-btn poll-btn-like" onclick="pollChooseOpt('${o.id}')" title="I prefer this">❤️</button></div>
+  </div>`;
+}
 function pollVoteHtml(poll, trip){
-  const n = (poll.options||[]).length;
+  const opts = poll.options||[];
   const me = pollVoterName();
+  const mine = pollMyVote(poll, me);
   return `${pollHeader(poll, `Voting as <strong>${escapeHtml(me)}</strong> · <a href="#" onclick="pollCtx.view='name';pollRefresh();return false;">not you?</a>`)}
-    <div class="muted-note" style="text-align:center;margin:4px 0 10px;">Swipe right (or tap ❤️) on the one you prefer · swipe left for the next</div>
-    <div class="poll-deck" id="poll-deck">${pollDeckInner(poll)}</div>
-    <div class="poll-counter" id="poll-counter">${n? ((pollCtx.idx % n)+1)+' / '+n : ''}</div>
-    <div class="poll-actions">
-      <button type="button" class="poll-btn poll-btn-next" onclick="pollNext()" ${n<2?'disabled':''} title="Next option">✕</button>
-      <button type="button" class="poll-btn poll-btn-like" onclick="pollChoose()" ${n?'':'disabled'} title="I prefer this">❤️</button>
-    </div>`;
+    <div class="muted-note" style="text-align:center;margin:4px 0 12px;">Compare the options and tap ❤️ on the one you prefer</div>
+    ${opts.length ? `<div class="poll-grid" id="poll-grid">${opts.map(o=>pollGridCardHtml(o, poll.type, mine&&mine.opt)).join('')}</div>` : '<p class="muted-note" style="text-align:center;">No options have been added yet.</p>'}`;
 }
 function pollBindDeck(){
   const el = document.getElementById('poll-top');
@@ -3488,34 +3513,33 @@ function pollNext(){
     pollBusy = false;
   }, 260);
 }
-function pollBurst(){
-  const deck = document.getElementById('poll-deck');
-  if(!deck) return;
+function pollBurst(card){
+  if(!card) return;
   const b = document.createElement('div');
   b.className = 'poll-burst';
   b.innerHTML = Array.from({length:10}).map((_,i)=>`<span style="--a:${i*36}deg;--d:${(0.55+Math.random()*0.35).toFixed(2)}s">❤️</span>`).join('') + '<div class="poll-burst-text">Chosen! 💖</div>';
-  deck.appendChild(b);
+  card.appendChild(b);
 }
-async function pollChoose(){
+async function pollChooseOpt(optId){
   if(pollBusy) return;
   const { trip, poll } = pollCurrent();
   const name = pollVoterName();
-  const opts = (poll && poll.options) || [];
-  if(!poll || !opts.length || !name) return;
-  const opt = opts[pollCtx.idx % opts.length];
+  if(!poll || !name) return;
   pollBusy = true;
-  const el = document.getElementById('poll-top');
-  if(el){ el.style.transition = 'transform .45s ease, opacity .45s ease'; el.style.transform = 'translateX(140%) rotate(22deg)'; el.style.opacity = '0'; }
-  pollBurst();
+  const grid = document.getElementById('poll-grid');
+  if(grid){
+    grid.classList.add('chosen');
+    grid.querySelectorAll('.poll-gcard').forEach(c=>{ if(c.dataset.opt===optId){ c.classList.add('picked'); pollBurst(c); } });
+  }
   const ok = await pollsMutate(pollCtx.tripId, polls=>{
     const p = polls.find(x=>x.id===pollCtx.pollId);
     if(!p) return false;
     p.votes = p.votes || {};
     const existing = Object.keys(p.votes).find(k=>k.toLowerCase()===name.toLowerCase());
     if(!existing && Object.keys(p.votes).length >= pollTotal(trip)){ alert('Sorry — all the voting spots have just been taken.'); return false; }
-    p.votes[existing || name] = opt.id;
+    p.votes[existing || name] = optId;
   });
-  await new Promise(r=>setTimeout(r, 750)); // let the animation play
+  await new Promise(r=>setTimeout(r, 900));
   pollBusy = false;
   if(!ok){ pollRefresh(); return; }
   pollCtx.view = 'status';
