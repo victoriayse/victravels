@@ -3275,6 +3275,7 @@ function pollPriceText(o){
   const sym = POLL_CUR[o.currency] || (o.currency ? o.currency+' ' : '');
   return `${sym}${Number(o.price).toLocaleString(undefined,{maximumFractionDigits:2})}${o.basis==='total' ? ' total' : ' / pax'}`;
 }
+function pollTimeText(o){ return o.time ? (o.endTime ? o.time+' – '+o.endTime : o.time) : ''; }
 function pollDateText(o){
   const a = o.date ? fmtDateShort(o.date) : '';
   const b = o.endDate ? fmtDateShort(o.endDate) : '';
@@ -3421,7 +3422,7 @@ function pollCardHtml(o, depth, type){
   const t = POLL_TYPES[type] || POLL_TYPES.other;
   const img = o.image ? `<div class="pc-img" style="background-image:url('${escapeHtml(coverPublicUrl(o.image))}')"></div>`
                       : `<div class="pc-img pc-noimg"><span>${t.icon}</span></div>`;
-  const chips = [pollDateText(o) && '📅 '+escapeHtml(pollDateText(o)), o.time && '⏰ '+escapeHtml(o.time), pollPriceText(o) && '💰 '+escapeHtml(pollPriceText(o))].filter(Boolean);
+  const chips = [pollDateText(o) && '📅 '+escapeHtml(pollDateText(o)), pollTimeText(o) && '⏰ '+escapeHtml(pollTimeText(o)), pollPriceText(o) && '💰 '+escapeHtml(pollPriceText(o))].filter(Boolean);
   const top = depth===0;
   return `<div class="poll-opt-card depth-${depth}" ${top?'id="poll-top"':''}>
     ${img}
@@ -3446,7 +3447,7 @@ function pollGridCardHtml(o, type, mineId){
   const t = POLL_TYPES[type] || POLL_TYPES.other;
   const img = o.image ? `<div class="pc-img" style="background-image:url('${escapeHtml(coverPublicUrl(o.image))}')"></div>`
                       : `<div class="pc-img pc-noimg"><span>${t.icon}</span></div>`;
-  const chips = [pollDateText(o) && '📅 '+escapeHtml(pollDateText(o)), o.time && '⏰ '+escapeHtml(o.time), pollPriceText(o) && '💰 '+escapeHtml(pollPriceText(o))].filter(Boolean);
+  const chips = [pollDateText(o) && '📅 '+escapeHtml(pollDateText(o)), pollTimeText(o) && '⏰ '+escapeHtml(pollTimeText(o)), pollPriceText(o) && '💰 '+escapeHtml(pollPriceText(o))].filter(Boolean);
   return `<div class="poll-gcard ${mineId===o.id?'mine':''}" data-opt="${o.id}">
     ${img}
     <div class="pc-body">
@@ -3637,7 +3638,7 @@ function pollManageHtml(poll, trip){
       <div class="poll-mrow">
         ${o.image ? `<div class="pr-img" style="background-image:url('${escapeHtml(coverPublicUrl(o.image))}')"></div>` : `<div class="pr-img pr-noimg">${ic}</div>`}
         <div style="flex:1;min-width:0;"><div style="font-weight:700;overflow-wrap:anywhere;">${escapeHtml(o.title||'Option')}</div>
-          <div class="muted-note" style="margin:0;">${[o.provider, pollPriceText(o), pollDateText(o), o.time].filter(Boolean).map(escapeHtml).join(' · ')}</div></div>
+          <div class="muted-note" style="margin:0;">${[o.provider, pollPriceText(o), pollDateText(o), pollTimeText(o)].filter(Boolean).map(escapeHtml).join(' · ')}</div></div>
         <div style="white-space:nowrap;"><button class="btn btn-sm" onclick="pollEditOpt('${o.id}')">Edit</button> <button class="btn btn-sm" style="color:#c0392b;" onclick="pollDeleteOpt('${o.id}')">Delete</button></div>
       </div>`).join('') : '<p class="muted-note">No options yet.</p>'}
     <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="pollEditOpt(null)">+ Add option</button>
@@ -3716,7 +3717,10 @@ function pollOptFormHtml(poll, trip){
     <div class="field-row">
       <div class="field"><label class="field-label">Date</label><input type="date" id="po-date" value="${v('date')}"></div>
       <div class="field"><label class="field-label">${poll.type==='hotel'?'Check-out':'Until (optional)'}</label><input type="date" id="po-end" value="${v('endDate')}"></div>
-      <div class="field"><label class="field-label">Time</label><input type="time" id="po-time" value="${v('time')}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label class="field-label">Time from</label><input type="time" id="po-time" value="${v('time')}"></div>
+      <div class="field"><label class="field-label">Time to (optional)</label><input type="time" id="po-time2" value="${v('endTime')}"></div>
     </div>
     <div class="field-row">
       <div class="field" style="flex:2;"><label class="field-label">Price</label><input type="number" step="0.01" inputmode="decimal" id="po-price" value="${v('price')}"></div>
@@ -3767,7 +3771,7 @@ async function pollOptSave(){
   const link = linkRaw ? noteSafeUrl(linkRaw) : '';
   if(linkRaw && !link){ alert('That link doesn\'t look valid.'); return; }
   const priceRaw = g('po-price');
-  const vals = { title, provider:g('po-provider'), date:g('po-date'), endDate:g('po-end'), time:g('po-time'),
+  const vals = { title, provider:g('po-provider'), date:g('po-date'), endDate:g('po-end'), time:g('po-time'), endTime:g('po-time2'),
     price: priceRaw==='' ? '' : Number(priceRaw), currency: document.getElementById('po-cur').value, basis: document.getElementById('po-basis').value,
     link, notes:g('po-notes'), image: pollCtx.draftImg || '' };
   const editId = pollCtx.editOpt;
