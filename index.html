@@ -2423,7 +2423,8 @@ let googleMapsLoadPromise = null;
 // Loaded on first use rather than on every page load, since most page views (home,
 // expenses, etc.) never touch the map.
 function loadGoogleMaps(){
-  if(googleMapsLoadPromise) return googleMapsLoadPromise;
+  // Google Maps has been removed from the site: never load the API (avoids billing/errors).
+  if(true){ googleMapsLoadPromise = Promise.reject(new Error('Google Maps disabled')); googleMapsLoadPromise.catch(()=>{}); return googleMapsLoadPromise; }
   googleMapsLoadPromise = new Promise((resolve, reject)=>{
     if(window.google && window.google.maps){ resolve(window.google.maps); return; }
     window.__onGoogleMapsLoaded = ()=> resolve(window.google.maps);
@@ -4398,16 +4399,6 @@ function renderTripDetail(){
 
     ${pollsCardHtml(trip) ? `<div style="margin-bottom:6px;">${pollsCardHtml(trip)}</div>` : ''}
 
-    ${(trip.items||[]).length? `
-    <div class="card map-card" id="map-card" style="margin-bottom:22px;padding:18px;">
-      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
-        <span>Map</span>
-        <button type="button" class="btn btn-sm btn-ghost map-maximize-btn" id="map-maximize-btn" onclick="toggleMapMaximize()" title="Maximize map">Expand</button>
-      </div>
-      <div id="trip-map" style="height:360px;border-radius:12px;overflow:hidden;background:var(--bg-soft);"></div>
-      <div class="muted-note" id="trip-map-status" style="margin-top:8px;"></div>
-    </div>` : ''}
-
     <div class="filter-bar day-nav-bar" id="day-nav-bar">
       <button class="day-nav-btn" onclick="shiftDay(-1)" ${(ui.dayFilter==='all'||Number(ui.dayFilter)<=0)?'disabled':''} aria-label="Previous day" title="Previous day">&lsaquo;</button>
       <select class="filter-select" onchange="ui.dayFilter=this.value;render();">
@@ -4548,16 +4539,6 @@ function renderPlacesOfInterest(){
         <div class="countdown-sub">${escapeHtml(trip.name)} · spots to consider, not yet on the itinerary</div>
       </div>
     </div>
-
-    ${(trip.items||[]).length? `
-    <div class="card map-card" id="map-card" style="margin-bottom:22px;padding:18px;">
-      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
-        <span>Map</span>
-        <button type="button" class="btn btn-sm btn-ghost map-maximize-btn" id="map-maximize-btn" onclick="toggleMapMaximize()" title="Maximize map">Expand</button>
-      </div>
-      <div id="trip-map" style="height:360px;border-radius:12px;overflow:hidden;background:var(--bg-soft);"></div>
-      <div class="muted-note" id="trip-map-status" style="margin-top:8px;"></div>
-    </div>` : ''}
 
     <div style="margin-bottom:14px;">
       <input type="search" id="poi-search-input" class="filter-select" style="width:100%;box-sizing:border-box;padding:10px 14px;" placeholder="🔍 Search places of interest…" value="${escapeHtml(ui.poiSearch||'')}" oninput="onPoiSearch(this.value)">
@@ -5650,7 +5631,6 @@ function renderItemCard(item, trip){
           ${item.mapsLink? `<a class="nav-btn" href="${escapeHtml(item.mapsLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🧭 Navigation</a>`:''}
         </div>
         ${(item.files&&item.files.length)? `<div class="item-files-row">${item.files.map((f,idx)=>`<span class="file-pill" onclick="event.stopPropagation();openFilePreviewFor('${trip.id}','${item.id}',${idx})" title="${escapeHtml(f.name)}"><span class="file-pill-icon">📎</span><span class="file-pill-name">${escapeHtml(f.name)}</span></span>`).join('')}</div>` : ''}
-        ${item.lat!=null && item.lng!=null? `<button type="button" class="view-map-btn" onclick="viewItemOnMap(event,'${item.id}')">🗺️ View on map</button>`:''}
         ${notesHtml}
       </div>
       <div class="item-side">
@@ -8307,7 +8287,6 @@ function openItemDetailModal(tripId, itemId){
       <button class="modal-close" onclick="closeModal()">&times;</button>
     </div>
     <div id="detail-gallery">${detailGalleryImages.length ? renderDetailGalleryHtml()
-      : hasStreetViewFallback ? `<div class="detail-gallery-frame"><img src="${streetViewUrl(item.lat,item.lng,640,320)}" class="detail-gallery-img" alt="Street View"></div>`
       : ''}</div>
     <div class="detail-meta-row">
       <span class="status-badge ${statusClass(item.status)}">${item.status}</span>
