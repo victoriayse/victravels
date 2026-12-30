@@ -1071,6 +1071,11 @@
 .poll-gcard.picked{transform:scale(1.03);box-shadow:0 0 0 3px #f472b6,0 10px 30px rgba(236,72,153,.35);}
 .poll-btn-like{background:#fbcfe8 !important;}
 .poll-btn-like:hover{background:#f9a8d4 !important;}
+
+.pd-grid{display:grid;gap:6px;margin:4px 0;}
+.pd-row{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:#faf7ff;border-radius:10px;font-size:14px;}
+.pd-row strong{text-align:right;overflow-wrap:anywhere;}
+.pd-notes{margin-top:10px;padding:10px 12px;background:#faf7ff;border-radius:10px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;}
 </style>
 </head>
 <body>
@@ -3383,7 +3388,7 @@ function pollHtml(){
   const { trip, poll } = pollCurrent();
   if(!poll) return `<div id="poll-modal-root"><div class="modal-header"><h3>Poll</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted-note">This poll was removed.</p></div>`;
   let v = pollCtx.view;
-  const manage = v==='manage' || v==='opt';
+  const manage = v==='manage' || v==='opt' || v==='detail';
   if(!manage && v!=='results' && pollDone(poll, trip)) v = pollCtx.view = 'results';
   let body = '';
   if(v==='name') body = pollNameHtml(poll, trip);
@@ -3392,6 +3397,7 @@ function pollHtml(){
   else if(v==='results') body = pollResultsHtml(poll, trip);
   else if(v==='manage') body = pollManageHtml(poll, trip);
   else if(v==='opt') body = pollOptFormHtml(poll, trip);
+  else if(v==='detail') body = pollDetailHtml(poll, trip);
   return `<div id="poll-modal-root" class="poll-modal">${body}</div>`;
 }
 
@@ -3596,7 +3602,7 @@ function pollResultsHtml(poll, trip){
     ${top>0? `<div class="poll-winner-banner">${winners>1 ? "🤝 It's a tie!" : '🏆 Winner'}</div>` : ''}
     <div class="poll-results">
       ${opts.map(x=>`
-        <div class="poll-res ${x.n===top && top>0 ? 'win' : ''}">
+        <div class="poll-res ${x.n===top && top>0 ? 'win' : ''}" style="cursor:pointer;" onclick="pollShowDetail('${x.o.id}')" title="Tap to see details">
           ${x.o.image ? `<div class="pr-img" style="background-image:url('${escapeHtml(coverPublicUrl(x.o.image))}')"></div>` : `<div class="pr-img pr-noimg">${(POLL_TYPES[poll.type]||POLL_TYPES.other).icon}</div>`}
           <div style="flex:1;min-width:0;">
             <div class="pr-title">${x.n===top && top>0 ? '🏆 ' : ''}${escapeHtml(x.o.title||'Option')}</div>
@@ -3608,6 +3614,28 @@ function pollResultsHtml(poll, trip){
         </div>`).join('')}
     </div>
     <div class="modal-footer">${isAdmin()? `<button class="btn" onclick="pollCtx.view='manage';pollRefresh();">⚙️ Manage</button>` : ''}<button class="btn btn-primary" onclick="closeModal()">Close</button></div>`;
+}
+
+/* ---- Option detail (opened from results): big screenshot + every detail ---- */
+function pollShowDetail(optId){ pollCtx.detailOpt = optId; pollCtx.view = 'detail'; pollRefresh(); const m=document.getElementById('modal-content'); if(m) m.scrollTop = 0; }
+function pollDetailHtml(poll, trip){
+  const o = (poll.options||[]).find(x=>x.id===pollCtx.detailOpt);
+  if(!o) return pollResultsHtml(poll, trip);
+  const t = POLL_TYPES[poll.type] || POLL_TYPES.other;
+  const voters = Object.keys(poll.votes||{}).filter(k=>poll.votes[k]===o.id);
+  const row = (label, val) => val ? `<div class="pd-row"><span>${label}</span><strong>${val}</strong></div>` : '';
+  const url = o.image ? escapeHtml(coverPublicUrl(o.image)) : '';
+  return `<div class="modal-header"><div style="min-width:0;"><h3 style="margin:0;">${t.icon} ${escapeHtml(o.title||'Option')}</h3>${o.provider? `<div class="muted-note" style="margin:2px 0 0;">${escapeHtml(o.provider)}</div>` : ''}</div><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    ${url ? `<a href="${url}" target="_blank" rel="noopener" title="Open full size"><img src="${url}" alt="Screenshot" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#f4f2fa;display:block;margin:6px 0 12px;"></a><div class="muted-note" style="text-align:center;margin:-6px 0 10px;">Tap the image to open it full size</div>` : ''}
+    <div class="pd-grid">
+      ${row('Price', escapeHtml(pollPriceText(o)))}
+      ${row('Date', escapeHtml(pollDateText(o)))}
+      ${row('Time', escapeHtml(pollTimeText(o)))}
+      ${row('Votes', `${voters.length}${voters.length? ' · '+voters.map(escapeHtml).join(', ') : ''}`)}
+    </div>
+    ${o.notes? `<div class="pd-notes">${escapeHtml(o.notes)}</div>` : ''}
+    ${o.link? `<a class="nav-btn" href="${escapeHtml(o.link)}" target="_blank" rel="noopener" style="margin-top:10px;display:inline-block;">🔗 More details</a>` : ''}
+    <div class="modal-footer"><button class="btn" onclick="pollCtx.view='results';pollRefresh();">← Back to results</button><button class="btn btn-primary" onclick="closeModal()">Close</button></div>`;
 }
 
 /* ---- Admin: create / manage ---- */
